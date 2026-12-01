@@ -58,9 +58,8 @@ public class SignUpController {
             return;
         }
 
-        String id = UUID.randomUUID().toString();
         String passwordHash = PasswordHasher.hash(password);
-        User newUser = new User(id, first, last, username, passwordHash);
+        User newUser = new User(first, last, username, passwordHash);
         if (!userDao.addUser(newUser)) {
             errorLabel.setText("Could not create account. Try again.");
             return;
