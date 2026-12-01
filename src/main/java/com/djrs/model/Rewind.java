@@ -39,7 +39,7 @@ public class Rewind {
         this.title = title;
     }
 
-    private String getRewindId() {
+    public String getRewindId() {
         return rewindId;
     }
 
@@ -94,6 +94,14 @@ public class Rewind {
         songsMap.put(song.getSongID(), song);
 
         return true;
+    }
+
+    private boolean hasDatabaseId(Song song) {
+        try {
+            return Integer.parseInt(song.getSongID()) > 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     public void setDateRange(DateRange dateRange) {

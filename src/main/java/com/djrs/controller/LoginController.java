@@ -1,9 +1,9 @@
 package com.djrs.controller;
 
 import com.djrs.io.InputValidator;
+import com.djrs.io.UserDao;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
-import com.djrs.model.UsersData;
 import com.djrs.view.gui.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -12,7 +12,7 @@ import javafx.scene.control.TextField;
 
 public class LoginController {
     UserSession currentSession;
-    UsersData users;
+    UserDao userDao;
 
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
@@ -27,16 +27,11 @@ public class LoginController {
     }
 
     public void initialize() {
-        // --- Setup tasks go here ---
-        users = new UsersData();
-        users.loadUsersData();
+        // Load user data:
+        userDao = new UserDao();
 
         // Load system configuration data:
         System.out.println("[Controller]: Loading system configuration data...");
-
-        // Load user data:
-
-
     }
 
     public int readBeginningLoginPrompt() {
@@ -61,7 +56,7 @@ public class LoginController {
         }
 
         // 2. Security Logic: Retrieve hashed password for comparison
-        User storedUser = users.findUser(username);
+        User storedUser = userDao.findByUsername(username);
 
         if (storedUser != null && verifyPassword(password, storedUser)) {
             // SUCCESS! Update the shared session singleton with the logged-in user.
@@ -89,7 +84,7 @@ public class LoginController {
         }
 
         // Retrieve the stored hashed password from the User object.
-        // The 'storedHash' string is what you read from UsersData.json
+        // The 'storedHash' string is what you read from the database
         String storedHash = user.getPasswordHash();
 
         // Perform verifican using a secure hashing mechanism (e.g., BCrypt)
