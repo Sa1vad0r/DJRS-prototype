@@ -64,9 +64,7 @@ public class CreateEditController {
         System.out.println("[Controller]: Loading system configuration data...");
         rewindDao = new RewindDao();
 
-        if (pageState == PageState.EDIT) {
-            currentRewind = buildMockSpringRewind();
-        } else {
+        if (pageState == PageState.CREATE){
             currentRewind = new Rewind();
         }
 
@@ -299,7 +297,7 @@ public class CreateEditController {
         currentRewind.setTitle(title);
         currentRewind.setDateRange(range);
 
-        String strUserId = UserSession.getInstance().getCurrentUser().getUserID();
+        String strUserId = currentSession.getCurrentUser().getUserID();
         int intUserId = Integer.parseInt(strUserId);
         if (pageState == PageState.CREATE) {
             currentRewind.setRewindId(UUID.randomUUID().toString());

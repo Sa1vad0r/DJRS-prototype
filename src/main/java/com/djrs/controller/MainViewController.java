@@ -1,5 +1,6 @@
 package com.djrs.controller;
 
+import com.djrs.model.DateRange;
 import com.djrs.model.Rewind;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
@@ -65,11 +66,7 @@ public class MainViewController {
         //}
 
         for (Rewind r : new ArrayList<>(UserSession.getInstance().getUserRewinds())) {
-            String range = r.getDateRange().getStart().format(DATE_FORMAT)
-                    + " – " + r.getDateRange().getEnd().format(DATE_FORMAT);
-            // null image = gray placeholder square
-            rewindCards.getChildren().add(buildCard(r.getTitle(), range,
-                    String.valueOf(r.getSongsMap().size()), null,
+            rewindCards.getChildren().add(buildCard(r,
                     () -> UserSession.getInstance().getUserRewinds().remove(r)));
         }
     }
@@ -140,7 +137,51 @@ public class MainViewController {
         Button editButton = new Button("Edit");
         editButton.setGraphic(loadButtonIcon("edit.png"));
         editButton.getStyleClass().addAll("button-small", "button-secondary");
-        editButton.setOnAction(e -> onEditRewind());
+        editButton.setOnAction(e -> onEditRewind(null));
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button trashButton = new Button("🗑");
+        trashButton.getStyleClass().addAll("button-small", "button-trash");
+        trashButton.setOnAction(e -> confirmDelete(title, onRemove));
+
+        HBox actions = new HBox(8, viewButton, editButton, spacer, trashButton);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        VBox card = new VBox(12, top, new Separator(), actions);
+        card.getStyleClass().add("card");
+        card.setPrefWidth(300);
+        return card;
+    }
+
+    /* buildCard Version with the Rewind as the parameter */
+    private VBox buildCard(Rewind rewind, Runnable onRemove) {
+        String title = rewind.getTitle();
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("card-title");
+        DateRange dateRange = rewind.getDateRange();
+        String range = dateRange.getStart().format(DATE_FORMAT)
+                + " – " + dateRange.getEnd().format(DATE_FORMAT);
+        Label rangeLabel = new Label(range);
+        rangeLabel.getStyleClass().add("card-meta");
+        Label songsLabel = new Label(rewind.getSongsMap().size() + " songs analyzed");
+        songsLabel.getStyleClass().add("card-songs");
+
+        VBox text = new VBox(4, titleLabel, rangeLabel, songsLabel);
+        HBox.setHgrow(text, Priority.ALWAYS);
+
+        HBox top = new HBox(12, text, buildCardArt(rewind.getImagePath()));
+
+        Button viewButton = new Button("View Rewind");
+        viewButton.setGraphic(loadButtonIcon("view.png"));
+        viewButton.getStyleClass().add("button-small");
+        viewButton.setOnAction(e -> onView());
+
+        Button editButton = new Button("Edit");
+        editButton.setGraphic(loadButtonIcon("edit.png"));
+        editButton.getStyleClass().addAll("button-small", "button-secondary");
+        editButton.setOnAction(e -> onEditRewind(rewind));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -216,8 +257,8 @@ public class MainViewController {
     }
 
     // Rewind is null for now; This would be the rewind clicked later
-    private void onEditRewind() {
-        Navigator.showCreateEdit(CreateEditController.PageState.EDIT, null);
+    private void onEditRewind(Rewind rewind) {
+        Navigator.showCreateEdit(CreateEditController.PageState.EDIT, rewind);
     }
 
     @FXML

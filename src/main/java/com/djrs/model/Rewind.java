@@ -8,12 +8,14 @@ public class Rewind {
     // Holds the rewind data, including the list of songs and metadata.
     private String rewindId;
     private String title; // Title for the rewind
+    private String imagePath; // Path for the
     private DateRange dateRange;
     private Map<String, Song> songsMap; // List of songs included in the rewind
 
     public Rewind() {
         rewindId = "";
         title = "";
+        imagePath = "";
         dateRange = new DateRange(LocalDateTime.now(), LocalDateTime.now());
         songsMap = new LinkedHashMap<>();
     }
@@ -21,6 +23,15 @@ public class Rewind {
     public Rewind(String rewindId, String title, DateRange dateRange) {
         this.rewindId = rewindId;
         this.title = title;
+        imagePath = "";
+        this.dateRange = dateRange;
+        songsMap = new LinkedHashMap<>();
+    }
+
+    public Rewind(String rewindId, String title, String imagePath, DateRange dateRange) {
+        this.rewindId = rewindId;
+        this.title = title;
+        this.imagePath = imagePath;
         this.dateRange = dateRange;
         songsMap = new LinkedHashMap<>();
     }
@@ -29,6 +40,15 @@ public class Rewind {
         this.rewindId = rewindId;
         this.title = title;
         dateRange = new DateRange(startDate, endDate);
+        songsMap = new LinkedHashMap<>();
+    }
+
+    public Rewind(String rewindId, String title, String imagePath, LocalDateTime startDate, LocalDateTime endDate) {
+        this.rewindId = rewindId;
+        this.title = title;
+        this.imagePath = imagePath;
+        dateRange = new DateRange(startDate, endDate);
+        songsMap = new LinkedHashMap<>();
     }
 
     public String getTitle() {
@@ -41,6 +61,14 @@ public class Rewind {
 
     public String getRewindId() {
         return rewindId;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
 
     public DateRange getDateRange() {
