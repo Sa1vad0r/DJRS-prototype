@@ -1,5 +1,6 @@
 package com.djrs;
 
+import com.djrs.io.Database;
 import com.djrs.view.gui.ThemePreview;
 import javafx.application.Application;
 
@@ -17,6 +18,7 @@ import javafx.application.Application;
  */
 public class Launcher {
     public static void main(String[] args) {
+        Database.init();
         if (args.length > 0 && args[0].equalsIgnoreCase("preview")) {
             Application.launch(ThemePreview.class, args);
         } else {

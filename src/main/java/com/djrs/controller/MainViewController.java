@@ -1,11 +1,14 @@
 package com.djrs.controller;
 
+import com.djrs.io.RewindDao;
+import com.djrs.model.DateRange;
 import com.djrs.model.Rewind;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
 import com.djrs.view.gui.Avatars;
 import com.djrs.view.gui.Navigator;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
@@ -43,31 +46,36 @@ public class MainViewController {
     private static final List<String[]> demoRewinds = new ArrayList<>(List.of(
             new String[]{"Spring 2026", "Mar 1, 2026 – May 31, 2026", "727", "king-crimson.png"},
             new String[]{"Vocaloid Summer 2026", "Jun 1, 2026 – Aug 31, 2026", "512", "teto.png"}));
+    private RewindDao rewindDao;
 
     @FXML private Circle profileCircle;
     @FXML private FlowPane rewindCards;
 
     @FXML
     private void initialize() {
+        rewindDao = new RewindDao();
         Avatars.apply(profileCircle, UserSession.getInstance().getCurrentUser());
+        profileCircle.setCursor(Cursor.HAND);
         refreshCards();
     }
 
     private void refreshCards() {
         rewindCards.getChildren().clear();
 
-        for (String[] demo : new ArrayList<>(demoRewinds)) {
-            rewindCards.getChildren().add(buildCard(demo[0], demo[1], demo[2], demo[3],
-                    () -> demoRewinds.remove(demo)));
-        }
+        // ----- Demo Rewind Cards -----
+        //for (String[] demo : new ArrayList<>(demoRewinds)) {
+        //    rewindCards.getChildren().add(buildCard(demo[0], demo[1], demo[2], demo[3],
+        //            () -> demoRewinds.remove(demo)));
+        //}
+        int userId = Integer.parseInt(UserSession.getInstance().getCurrentUser().getUserID());
 
         for (Rewind r : new ArrayList<>(UserSession.getInstance().getUserRewinds())) {
-            String range = r.getDateRange().getStart().format(DATE_FORMAT)
-                    + " – " + r.getDateRange().getEnd().format(DATE_FORMAT);
-            // null image = gray placeholder square
-            rewindCards.getChildren().add(buildCard(r.getTitle(), range,
-                    String.valueOf(r.getSongs().size()), null,
-                    () -> UserSession.getInstance().getUserRewinds().remove(r)));
+            int rewindId = Integer.parseInt(r.getRewindId());
+            rewindCards.getChildren().add(buildCard(r,
+                    () -> {
+                UserSession.getInstance().getUserRewinds().remove(r);
+                rewindDao.delete(userId, rewindId);
+            }));
         }
     }
 
@@ -137,7 +145,51 @@ public class MainViewController {
         Button editButton = new Button("Edit");
         editButton.setGraphic(loadButtonIcon("edit.png"));
         editButton.getStyleClass().addAll("button-small", "button-secondary");
-        editButton.setOnAction(e -> onEditRewind());
+        editButton.setOnAction(e -> onEditRewind(null));
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button trashButton = new Button("🗑");
+        trashButton.getStyleClass().addAll("button-small", "button-trash");
+        trashButton.setOnAction(e -> confirmDelete(title, onRemove));
+
+        HBox actions = new HBox(8, viewButton, editButton, spacer, trashButton);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        VBox card = new VBox(12, top, new Separator(), actions);
+        card.getStyleClass().add("card");
+        card.setPrefWidth(300);
+        return card;
+    }
+
+    /* buildCard Version with the Rewind as the parameter */
+    private VBox buildCard(Rewind rewind, Runnable onRemove) {
+        String title = rewind.getTitle();
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("card-title");
+        DateRange dateRange = rewind.getDateRange();
+        String range = dateRange.getStart().format(DATE_FORMAT)
+                + " – " + dateRange.getEnd().format(DATE_FORMAT);
+        Label rangeLabel = new Label(range);
+        rangeLabel.getStyleClass().add("card-meta");
+        Label songsLabel = new Label(rewind.getSongsMap().size() + " songs analyzed");
+        songsLabel.getStyleClass().add("card-songs");
+
+        VBox text = new VBox(4, titleLabel, rangeLabel, songsLabel);
+        HBox.setHgrow(text, Priority.ALWAYS);
+
+        HBox top = new HBox(12, text, buildCardArt(rewind.getImagePath()));
+
+        Button viewButton = new Button("View Rewind");
+        viewButton.setGraphic(loadButtonIcon("view.png"));
+        viewButton.getStyleClass().add("button-small");
+        viewButton.setOnAction(e -> onView());
+
+        Button editButton = new Button("Edit");
+        editButton.setGraphic(loadButtonIcon("edit.png"));
+        editButton.getStyleClass().addAll("button-small", "button-secondary");
+        editButton.setOnAction(e -> onEditRewind(rewind));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -157,6 +209,7 @@ public class MainViewController {
 
     private void confirmDelete(String title, Runnable onRemove) {
         Alert confirm = new Alert(Alert.AlertType.ERROR);
+        confirm.setTitle("Delete Rewind");
         confirm.setGraphic(loadButtonIcon("delete-warning.png"));
 
         // Setting up labels and buttons
@@ -212,8 +265,8 @@ public class MainViewController {
     }
 
     // Rewind is null for now; This would be the rewind clicked later
-    private void onEditRewind() {
-        Navigator.showCreateEdit(CreateEditController.PageState.EDIT, null);
+    private void onEditRewind(Rewind rewind) {
+        Navigator.showCreateEdit(CreateEditController.PageState.EDIT, rewind);
     }
 
     @FXML
@@ -229,6 +282,11 @@ public class MainViewController {
     @FXML
     private void onOpenSettings() {
         Navigator.show(Navigator.SETTINGS);
+    }
+
+    @FXML
+    private void onProfile() {
+        Navigator.showModal(Navigator.PROFILE_MODAL, "Profile");
     }
 
     @FXML

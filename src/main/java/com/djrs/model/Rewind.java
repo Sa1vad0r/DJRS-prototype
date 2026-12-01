@@ -1,36 +1,54 @@
 package com.djrs.model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.*;
 
 public class Rewind {
     // Holds the rewind data, including the list of songs and metadata.
     private String rewindId;
     private String title; // Title for the rewind
+    private String imagePath; // Path for the
     private DateRange dateRange;
-
-    private ArrayList<Song> songs; // List of songs included in the rewind
+    private Map<String, Song> songsMap; // List of songs included in the rewind
 
     public Rewind() {
         rewindId = "";
         title = "";
+        imagePath = "";
         dateRange = new DateRange(LocalDateTime.now(), LocalDateTime.now());
-        songs = new ArrayList<>();
+        songsMap = new LinkedHashMap<>();
     }
 
     public Rewind(String rewindId, String title, DateRange dateRange) {
         this.rewindId = rewindId;
         this.title = title;
+        imagePath = "";
         this.dateRange = dateRange;
-        songs = new ArrayList<>();
+        songsMap = new LinkedHashMap<>();
+    }
+
+    public Rewind(String rewindId, String title, String imagePath, DateRange dateRange) {
+        this.rewindId = rewindId;
+        this.title = title;
+        this.imagePath = imagePath;
+        this.dateRange = dateRange;
+        songsMap = new LinkedHashMap<>();
     }
 
     public Rewind(String rewindId, String title, LocalDateTime startDate, LocalDateTime endDate) {
         this.rewindId = rewindId;
         this.title = title;
         dateRange = new DateRange(startDate, endDate);
+        songsMap = new LinkedHashMap<>();
+    }
+
+    public Rewind(String rewindId, String title, String imagePath, LocalDateTime startDate, LocalDateTime endDate) {
+        this.rewindId = rewindId;
+        this.title = title;
+        this.imagePath = imagePath;
+        dateRange = new DateRange(startDate, endDate);
+        songsMap = new LinkedHashMap<>();
     }
 
     public String getTitle() {
@@ -41,8 +59,16 @@ public class Rewind {
         this.title = title;
     }
 
-    private String getRewindId() {
+    public String getRewindId() {
         return rewindId;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
 
     public DateRange getDateRange() {
@@ -53,22 +79,57 @@ public class Rewind {
         this.rewindId = rewindId;
     }
 
-    public ArrayList<Song> getSongs() {
-        return songs;
+    public Map<String, Song> getSongsMap() {
+        return songsMap;
     }
 
-    public void setSongs(ArrayList<Song> songs) {
-        this.songs = songs;
+    public void setSongsMap(Map<String, Song> songsMap) {
+        this.songsMap = songsMap;
     }
 
     public boolean addSong(Song song) {
-        if (song != null && !songs.contains(song)) {
-            // For now, song ID is the index of the song in the list + 1
-            song.setSongID(String.format("%d",songs.size() + 1));
-            songs.add(song);
-            return true;
+        String newSongID = song.getSongID();
+
+        if (song == null || newSongID == null) {
+            return false;
         }
-        return false;
+
+        if (songsMap.containsKey(newSongID)) {
+            Song existingSong = songsMap.get(song.getSongID());
+            LocalDate newSongDateListened = song.getDateListened();
+
+            existingSong.addPlay();
+
+            if (existingSong.getDateListened().isBefore(newSongDateListened)) {
+                existingSong.setDateListened(newSongDateListened);
+            }
+        } else {
+            if (song.getPlays() <= 0) {
+                song.setPlays(1);
+            }
+            songsMap.put(newSongID, song);
+        }
+        return true;
+    }
+
+    public boolean addManualSong(Song song) {
+        if (song == null || (song.getSongID() != null && !song.getSongID().isBlank())) {
+            return false;
+        }
+
+        String newId = UUID.randomUUID().toString();
+        song.setSongID(newId);
+        songsMap.put(song.getSongID(), song);
+
+        return true;
+    }
+
+    private boolean hasDatabaseId(Song song) {
+        try {
+            return Integer.parseInt(song.getSongID()) > 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     public void setDateRange(DateRange dateRange) {
@@ -88,17 +149,12 @@ public class Rewind {
     }
 
     public Song findSong(Song song) {
-        for (Song track : songs) {
-            if (track.getSongID().equals(song.getSongID())) {
-                return track;
-            }
-        }
-        return null;
+        return songsMap.get(song.getSongID());
     }
 
     public ArrayList<Song> searchSongByTitle(String title) {
         ArrayList<Song> foundSongs = new ArrayList<>();
-        for (Song song : songs) {
+        for (Song song : songsMap.values()) {
             if (song.getTitle().equals(title)) {
                 foundSongs.add(song);
             }
@@ -108,7 +164,7 @@ public class Rewind {
 
     public ArrayList<Song> searchSongByArtist(String artist) {
         ArrayList<Song> foundSongs = new ArrayList<>();
-        for (Song song : songs) {
+        for (Song song : songsMap.values()) {
             if (song.findArtist(artist) != null) {
                 foundSongs.add(song);
             }

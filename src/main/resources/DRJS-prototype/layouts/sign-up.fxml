@@ -26,7 +26,7 @@
         <Label text="Password" />
         <PasswordField fx:id="passwordField" onAction="#onSignUp" promptText="Password" />
 
-        <Label fx:id="errorLabel" prefHeight="18.0" prefWidth="0.0" styleClass="text-danger" text="" />
+        <Label fx:id="errorLabel" prefHeight="18.0" prefWidth="366.0" styleClass="text-danger" text="" />
 
         <Button fx:id="signInButton" maxWidth="Infinity" onAction="#onSignUp" text="Sign Up  →" />
         <Button maxWidth="Infinity" onAction="#goToSignIn" styleClass="button-secondary" text="Back to Sign In" />

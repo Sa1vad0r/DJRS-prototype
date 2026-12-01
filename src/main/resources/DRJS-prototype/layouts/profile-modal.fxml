@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<VBox prefHeight="720.0" prefWidth="820.0" spacing="12.0" styleClass="modal" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.djrs.controller.ProfileController">
+
+   <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+      <VBox spacing="14.0">
+         <padding>
+            <Insets right="14.0" />
+         </padding>
+
+         <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <!-- PROFILE PICTURE SLOT: the profile picture selection is going to be moved into this StackPane. -->
+            <StackPane fx:id="profilePictureSlot" minHeight="48.0" minWidth="48.0">
+               <Circle fx:id="profilePicture" fill="#c0c5c9" radius="24.0" styleClass="avatar" />
+            </StackPane>
+            <VBox spacing="2.0">
+               <Label fx:id="nameLabel" styleClass="heading" />
+               <Label fx:id="usernameLabel" styleClass="subtitle" />
+            </VBox>
+         </HBox>
+
+         <Separator />
+
+         <VBox spacing="12.0">
+            <VBox spacing="4.0">
+               <Label styleClass="heading" text="Import Spotify history" />
+               <Label styleClass="subtitle" text="Choose the folder from your Spotify extended streaming history download. You can import more than once, and repeats are ignored." wrapText="true" />
+            </VBox>
+
+            <HBox spacing="8.0">
+               <TextField fx:id="folderField" editable="false" promptText="Choose your Spotify export folder" HBox.hgrow="ALWAYS" />
+               <Button fx:id="chooseButton" mnemonicParsing="false" onAction="#onChooseFolder" text="Choose folder" />
+            </HBox>
+
+            <ProgressBar fx:id="progressBar" managed="false" maxWidth="Infinity" visible="false" />
+            <Label fx:id="statusLabel" managed="false" visible="false" />
+
+            <HBox fx:id="statsBox" managed="false" spacing="8.0" visible="false">
+               <VBox spacing="2.0" styleClass="panel" HBox.hgrow="ALWAYS">
+                  <Label styleClass="subtitle" text="Plays imported" />
+                  <Label fx:id="playsLabel" styleClass="heading, text-accent" />
+               </VBox>
+               <VBox spacing="2.0" styleClass="panel" HBox.hgrow="ALWAYS">
+                  <Label styleClass="subtitle" text="Podcasts skipped" />
+                  <Label fx:id="podcastsLabel" styleClass="heading" />
+               </VBox>
+               <VBox spacing="2.0" styleClass="panel" HBox.hgrow="ALWAYS">
+                  <Label styleClass="subtitle" text="Under 30 sec" />
+                  <Label fx:id="shortLabel" styleClass="heading" />
+               </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_RIGHT">
+               <Button fx:id="importButton" mnemonicParsing="false" onAction="#onImport" styleClass="button, button-accent" text="Import history" />
+            </HBox>
+         </VBox>
+
+         <Separator />
+
+         <VBox spacing="4.0">
+            <Label styleClass="heading" text="Your library" />
+            <Label styleClass="subtitle" text="Everything you've imported or added. Select a song to edit or delete it." />
+         </VBox>
+
+         <Label fx:id="libraryStatus" managed="false" styleClass="subtitle" visible="false" />
+
+         <HBox spacing="8.0">
+            <VBox spacing="2.0" styleClass="panel" HBox.hgrow="ALWAYS">
+               <Label styleClass="subtitle" text="Total plays" />
+               <Label fx:id="totalPlaysLabel" styleClass="heading, text-accent" text="0" />
+            </VBox>
+            <VBox spacing="2.0" styleClass="panel" HBox.hgrow="ALWAYS">
+               <Label styleClass="subtitle" text="Songs" />
+               <Label fx:id="songsCountLabel" styleClass="heading" text="0" />
+            </VBox>
+            <VBox spacing="2.0" styleClass="panel" HBox.hgrow="ALWAYS">
+               <Label styleClass="subtitle" text="Artists" />
+               <Label fx:id="artistsCountLabel" styleClass="heading" text="0" />
+            </VBox>
+         </HBox>
+
+         <LineChart fx:id="playsChart" animated="false" createSymbols="false" legendVisible="false" prefHeight="240.0" title="Plays per month">
+            <xAxis>
+               <CategoryAxis side="BOTTOM" />
+            </xAxis>
+            <yAxis>
+               <NumberAxis side="LEFT" />
+            </yAxis>
+         </LineChart>
+
+         <BarChart fx:id="artistsChart" animated="false" legendVisible="false" prefHeight="320.0" title="Top 10 artists">
+            <xAxis>
+               <NumberAxis side="BOTTOM" />
+            </xAxis>
+            <yAxis>
+               <CategoryAxis side="LEFT" />
+            </yAxis>
+         </BarChart>
+
+         <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <TextField fx:id="searchField" promptText="Search title, artist, or album" HBox.hgrow="ALWAYS" />
+            <Button fx:id="editButton" mnemonicParsing="false" onAction="#onEditSong" styleClass="button, button-secondary" text="Edit" />
+            <Button fx:id="deleteButton" mnemonicParsing="false" onAction="#onDeleteSong" styleClass="button, button-danger" text="Delete" />
+         </HBox>
+
+         <TableView fx:id="songsTable" prefHeight="340.0">
+            <columns>
+               <TableColumn fx:id="titleColumn" prefWidth="190.0" text="Title" />
+               <TableColumn fx:id="artistColumn" prefWidth="150.0" text="Artist" />
+               <TableColumn fx:id="albumColumn" prefWidth="150.0" text="Album" />
+               <TableColumn fx:id="genreColumn" prefWidth="90.0" text="Genre" />
+               <TableColumn fx:id="dateColumn" prefWidth="95.0" text="Date" />
+               <TableColumn fx:id="playsColumn" prefWidth="60.0" text="Plays" />
+            </columns>
+         </TableView>
+      </VBox>
+   </ScrollPane>
+
+   <HBox alignment="CENTER_RIGHT">
+      <Button fx:id="closeButton" mnemonicParsing="false" onAction="#onClose" styleClass="button-ghost" text="Close" />
+   </HBox>
+</VBox>

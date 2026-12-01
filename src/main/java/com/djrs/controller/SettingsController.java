@@ -1,35 +1,36 @@
 package com.djrs.controller;
 
+import com.djrs.io.RewindDao;
+import com.djrs.io.UserDao;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
-import com.djrs.model.UsersData;
-import com.djrs.view.gui.AvatarPicker;
-import com.djrs.view.gui.Avatars;
 import com.djrs.view.gui.Navigator;
 import javafx.animation.PauseTransition;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.geometry.Pos;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 
 import java.net.URL;
-import java.util.Optional;
 
 /**
- * Controller for settings-view.fxml.
- * Every @FXML field name must match an fx:id in the FXML,
+ * Controller for settings.fxml.
+ * Every @FXML field name must match a fx:id in the FXML,
  * and every @FXML method must match an onAction="#..." in the FXML.
  */
 public class SettingsController {
 
     /** Change this to match whatever your create-account screen requires. */
     private static final int MIN_PASSWORD_LENGTH = 4;
+
+    @FXML private Circle bigProfileCircle;
+    @FXML private Circle littleProfileCircle;
 
     @FXML private TextField displayNameField;
     @FXML private TextField usernameField;
@@ -38,35 +39,37 @@ public class SettingsController {
     @FXML private Label profileToast;
     @FXML private Label passwordToast;
     @FXML private Label dataToast;
-    @FXML private Label pictureToast;
-
-    @FXML private Circle profileAvatar;   // the big circle in the Profile section
-    @FXML private Circle navAvatar;       // the small circle in the top bar
 
     @FXML private Label profileError;
     @FXML private Label passwordError;
     @FXML private Label dangerError;
 
     private final UserSession session = UserSession.getInstance();
+    private final UserDao userDao = new UserDao();
+    private final RewindDao rewindDao = new RewindDao();
 
     /** Runs once after the FXML loads: fills the fields from the logged-in user. */
     @FXML
     private void initialize() {
+        getProfilePicture();
         User user = session.getCurrentUser();
 
         displayNameField.setText((nz(user.getFirstName()) + " " + nz(user.getLastName())).trim());
         usernameField.setText(nz(user.getUserName()));
-
-        Avatars.apply(profileAvatar, user);
-        Avatars.apply(navAvatar, user);
 
         hide(profileError);
         hide(passwordError);
         hide(dangerError);
     }
 
-    // ---------- top bar ----------
+    private void getProfilePicture() {
+        Image image = new Image(getClass().getResource("/DRJS-prototype/images/triple-t.png").toExternalForm());
+        littleProfileCircle.setFill(new ImagePattern(image));
+        bigProfileCircle.setFill(new ImagePattern(image));
+    }
 
+
+    // ---------- Back to Dashboard ----------
     @FXML
     private void onBack() {
         Navigator.show(Navigator.DASHBOARD);
@@ -75,43 +78,9 @@ public class SettingsController {
     // ---------- Profile ----------
 
     @FXML
-    private void onChangePicture(ActionEvent event) {
-        hide(profileError);
-
-        User current = session.getCurrentUser();
-        if (nz(current.getUserID()).isEmpty()) {
-            showError(profileError, "No user is signed in.");
-            return;
-        }
-
-        // 1. Open the pop-up with the built-in pictures and wait for a choice
-        // The window comes from the button that was clicked, so this works even if a circle's fx:id is missing
-        Optional<String> choice = AvatarPicker.show(
-                ((Node) event.getSource()).getScene().getWindow(), current.getProfilePicturePath());
-        if (choice.isEmpty()) {
-            return;   // they pressed Cancel or closed the pop-up
-        }
-        String fileName = choice.get();
-
-        // 2. Find their saved record and remember the choice
-        UsersData data = loadUsers();
-        User stored = findById(data, current.getUserID());
-        if (stored == null) {
-            showError(profileError, "Couldn't find your account in the saved data.");
-            return;
-        }
-        stored.setProfilePicturePath(fileName);
-
-        // 3. Save, update the signed-in user, and repaint both circles
-        if (!data.saveDataToFile()) {
-            showError(profileError, "Couldn't save your picture. Try again.");
-            return;
-        }
-        current.setProfilePicturePath(fileName);
-        Avatars.apply(profileAvatar, current);
-        Avatars.apply(navAvatar, current);
-
-        showToast(pictureToast);
+    private void onChangePicture() {
+        // TODO: Add functionality
+        System.out.println("Change picture clicked");
     }
 
     @FXML
@@ -138,15 +107,14 @@ public class SettingsController {
         }
 
         // 2. Load the saved users and make sure the username isn't taken by someone else
-        UsersData data = loadUsers();
-        User taken = data.findUser(username);
+        User taken = userDao.findByUsername(username);
         if (taken != null && !nz(taken.getUserID()).equals(current.getUserID())) {
             showError(profileError, "That username is already taken.");
             return;
         }
 
-        User stored = findById(data, current.getUserID());
-        if (stored == null) {
+        int userId = idOf(current);
+        if (userId <= 0 || userDao.findById(userId) == null) {
             showError(profileError, "Couldn't find your account in the saved data.");
             return;
         }
@@ -156,12 +124,8 @@ public class SettingsController {
         String first = parts[0];
         String last = parts.length > 1 ? parts[1] : "";
 
-        stored.setFirstName(first);
-        stored.setLastName(last);
-        stored.setUserName(username);
-
-        // 4. Save to the file, then update the signed-in user so the rest of the app sees it
-        if (!data.saveDataToFile()) {
+        // 4. Save to the database, then update the signed-in user so the rest of the app sees it
+        if (!userDao.updateProfile(userId, first, last, username)) {
             showError(profileError, "Couldn't save your changes. Try again.");
             return;
         }
@@ -195,9 +159,8 @@ public class SettingsController {
             return;
         }
 
-        UsersData data = loadUsers();
-        User stored = findById(data, current.getUserID());
-        if (stored == null) {
+        int userId = idOf(current);
+        if (userId <= 0 || userDao.findById(userId) == null) {
             showError(passwordError, "Couldn't find your account in the saved data.");
             return;
         }
@@ -205,9 +168,7 @@ public class SettingsController {
         // IMPORTANT: stored as plain text on purpose. PasswordHasher.checkPassword() compares
         // plain equality, so saving PasswordHasher.hash(...) here would lock the user out.
         // When you add real hashing, change BOTH PasswordHasher methods, then use hash() here.
-        stored.setPasswordHash(newPassword);
-
-        if (!data.saveDataToFile()) {
+        if (!userDao.updatePassword(userId, newPassword)) {
             showError(passwordError, "Couldn't save your password. Try again.");
             return;
         }
@@ -222,7 +183,12 @@ public class SettingsController {
     @FXML
     private void onDeleteData() {
         hide(dangerError);
-        if (confirm("Delete all of your rewinds? This cannot be undone.")) {
+        if (confirm("Data", "Delete all of your rewinds? This cannot be undone.")) {
+            int userId = idOf(session.getCurrentUser());
+            if (userId > 0 && !rewindDao.deleteAllForUser(userId)) {
+                showError(dangerError, "Couldn't delete your rewinds. Try again.");
+                return;
+            }
             session.getUserRewinds().clear();
             showToast(dataToast);
         }
@@ -231,16 +197,15 @@ public class SettingsController {
     @FXML
     private void onDeleteAccount() {
         hide(dangerError);
-        if (!confirm("Delete your account? This cannot be undone.")) {
+        if (!confirm("Account", "Delete your account? This cannot be undone.")) {
             return;
         }
 
         User current = session.getCurrentUser();
-        UsersData data = loadUsers();
-        User stored = findById(data, current.getUserID());
+        int userId = idOf(current);
 
-        // deleteUser() saves the file itself and returns false on any problem
-        if (stored == null || !data.deleteUser(stored)) {
+        // Deleting the user also deletes their rewinds and songs (database cascade)
+        if (userId <= 0 || !userDao.deleteUser(userId)) {
             showError(dangerError, "Couldn't delete your account. Try again.");
             return;
         }
@@ -260,21 +225,13 @@ public class SettingsController {
 
     // ---------- helpers ----------
 
-    /** Reads data/usersData.json into a fresh UsersData. */
-    private UsersData loadUsers() {
-        UsersData data = new UsersData();
-        data.loadUsersData();
-        return data;
-    }
-
-    /** Finds the saved copy of a user by their id (the id never changes, unlike the username). */
-    private User findById(UsersData data, String id) {
-        for (User u : data.getUsers()) {
-            if (nz(u.getUserID()).equals(nz(id))) {
-                return u;
-            }
+    /** The user's database id as a number, or -1 if nobody is signed in. */
+    private int idOf(User user) {
+        try {
+            return Integer.parseInt(nz(user.getUserID()));
+        } catch (NumberFormatException ex) {
+            return -1;
         }
-        return null;
     }
 
     /** null -> "" so we never crash on a missing field. */
@@ -303,15 +260,55 @@ public class SettingsController {
     }
 
     /** Pops up an OK/Cancel box (themed like the delete-rewind box). True if OK was clicked. */
-    private boolean confirm(String message) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, ButtonType.OK, ButtonType.CANCEL);
-        alert.setHeaderText(null);
+    private boolean confirm(String toDelete, String subtitleText) {
+        Alert confirm = new Alert(Alert.AlertType.ERROR);
+        confirm.setTitle("Delete " + toDelete);
+        confirm.setGraphic(new ImageView(new Image(getClass().getResource("/DRJS-prototype/images/delete-warning.png").toExternalForm())));
+
+        // Setting up labels and buttons
+        Label deleteLabel = new Label("Delete " + toDelete + "?");
+        deleteLabel.getStyleClass().add("title");
+        Label subtitle = new Label(subtitleText);
+        subtitle.getStyleClass().add("subtitle");
+
+        VBox headerVBox = new VBox(deleteLabel, subtitle);
+        HBox header = new HBox(10, confirm.getGraphic(), headerVBox);
+        headerVBox.setAlignment(Pos.CENTER_LEFT);
+        header.setAlignment(Pos.CENTER_LEFT);
+        confirm.setGraphic(null);
+        confirm.getDialogPane().setHeader(header);
+
+        ButtonType delete = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
+        confirm.getButtonTypes().setAll(delete, ButtonType.CANCEL);
+
+        Button cancel = (Button) confirm.getDialogPane().lookupButton(ButtonType.CANCEL);
+        cancel.getStyleClass().add("button-secondary");
+        Button deleteButton = (Button) confirm.getDialogPane().lookupButton(delete);
+        deleteButton.getStyleClass().add("button-danger");
+
+        Label first = new Label("Are you sure you want to delete ");
+        Label titleLabel = new Label(toDelete);
+        Label last = new Label("?");
+
+        first.getStyleClass().add("subtitle");
+        titleLabel.getStyleClass().add("subtitle-bold");
+        last.getStyleClass().add("subtitle");
+
+        HBox body = new HBox(0, first, titleLabel, last);
+        body.setAlignment(Pos.CENTER);
+
+        VBox content = new VBox(10, new Separator(), body);
+        content.setAlignment(Pos.CENTER);
+        content.setFillWidth(true);
+        content.setMaxWidth(Double.MAX_VALUE);
+
+        confirm.getDialogPane().setContent(content);
 
         URL css = getClass().getResource("/DRJS-prototype/style/theme.css");
         if (css != null) {
-            alert.getDialogPane().getStylesheets().add(css.toExternalForm());
+            confirm.getDialogPane().getStylesheets().add(css.toExternalForm());
         }
 
-        return alert.showAndWait().filter(b -> b == ButtonType.OK).isPresent();
+        return confirm.showAndWait().filter(b -> b == ButtonType.OK).isPresent();
     }
 }

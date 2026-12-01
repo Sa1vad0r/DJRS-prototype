@@ -27,6 +27,15 @@ public class User {
         this.profilePicturePath = "";
     }
 
+    public User(String firstName, String lastName, String username, String passwordHash) {
+        this.id = id;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.profilePicturePath = "";
+    }
+
     public User(String id, String firstName, String lastName, String username, String passwordHash) {
         this.id = id;
         this.firstName = firstName;
