@@ -9,11 +9,13 @@ public class User {
     private String lastName;
     private String username; // What the user sees (ex: Triple T)
     private String passwordHash; // Hashed password. Don't put the actual password in here.
+    private String profilePicturePath; // file name of the chosen built-in picture, e.g. "avatar-3.png". Blank = default.
 
     public User() {
         this.id = "";
         this.username = "";
         this.passwordHash = "";
+        this.profilePicturePath = "";
     }
 
     public User(String id, String username, String passwordHash) {
@@ -22,6 +24,7 @@ public class User {
         this.lastName = "";
         this.username = username;
         this.passwordHash = passwordHash;
+        this.profilePicturePath = "";
     }
 
     public User(String id, String firstName, String lastName, String username, String passwordHash) {
@@ -30,6 +33,7 @@ public class User {
         this.lastName = lastName;
         this.username = username;
         this.passwordHash = passwordHash;
+        this.profilePicturePath = "";
     }
 
     public String getUserID() {
@@ -62,6 +66,14 @@ public class User {
 
     public void setUserName(String username) {
         this.username = username;
+    }
+
+    public String getProfilePicturePath() {
+        return profilePicturePath;
+    }
+
+    public void setProfilePicturePath(String profilePicturePath) {
+        this.profilePicturePath = profilePicturePath;
     }
 
     public String getPasswordHash() {

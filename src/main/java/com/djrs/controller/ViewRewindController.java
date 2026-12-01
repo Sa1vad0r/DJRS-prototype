@@ -4,7 +4,6 @@ package com.djrs.controller;
 import com.djrs.view.gui.Navigator;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.Button;
@@ -15,8 +14,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
-
-import java.io.IOException;
 
 /**
  * Controller for rewind-view.fxml.
@@ -51,8 +48,8 @@ public class ViewRewindController {
     }
 
     private void getStatImages() {
-        Image songImage = new Image(getClass().getResource("/DRJS-prototype/images/flavor-foley.png").toExternalForm());
-        Image artistImage = new Image(getClass().getResource("/DRJS-prototype/images/jamie-page.png").toExternalForm());
+        Image songImage = new Image(getClass().getResource("/DRJS-prototype/images/rewindImages/flavor-foley.png").toExternalForm());
+        Image artistImage = new Image(getClass().getResource("/DRJS-prototype/images/rewindImages/jamie-page.png").toExternalForm());
         songRectangle.setFill(new ImagePattern(songImage));
         artistCircle.setFill(new ImagePattern(artistImage));
     }

@@ -54,7 +54,7 @@
          <graphic>
             <ImageView fitHeight="19.0" fitWidth="19.0" pickOnBounds="true" preserveRatio="true">
                <image>
-                  <Image url="@../images/spotify.png" />
+                  <Image url="@../images/icons/spotify.png" />
                </image>
             </ImageView>
          </graphic></Button>
