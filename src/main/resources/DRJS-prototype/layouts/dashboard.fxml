@@ -45,7 +45,7 @@
                <graphic>
                   <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@../images/plus.png" />
+                        <Image url="@../images/icons/plus.png" />
                      </image>
                   </ImageView>
                </graphic></Button>

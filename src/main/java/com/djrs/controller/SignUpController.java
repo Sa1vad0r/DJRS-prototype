@@ -1,5 +1,6 @@
 package com.djrs.controller;
 
+import com.djrs.io.PasswordHasher;
 import com.djrs.io.UserDao;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
@@ -8,6 +9,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+
+import java.util.UUID;
 
 public class SignUpController {
     UserSession currentSession;
@@ -55,7 +58,8 @@ public class SignUpController {
             return;
         }
 
-        User newUser = new User("", first, last, username, password);
+        String passwordHash = PasswordHasher.hash(password);
+        User newUser = new User(first, last, username, passwordHash);
         if (!userDao.addUser(newUser)) {
             errorLabel.setText("Could not create account. Try again.");
             return;

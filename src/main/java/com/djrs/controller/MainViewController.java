@@ -1,8 +1,11 @@
 package com.djrs.controller;
 
+import com.djrs.io.RewindDao;
+import com.djrs.model.DateRange;
 import com.djrs.model.Rewind;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
+import com.djrs.view.gui.Avatars;
 import com.djrs.view.gui.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
@@ -22,10 +25,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.text.Text;
 
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
@@ -35,46 +36,54 @@ import java.util.List;
 public class MainViewController {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MMM d, yyyy");
 
+    /** Button icons (view.png, edit.png, ...) live here. */
+    private static final String ICON_PATH = "/DRJS-prototype/images/icons/";
+
+    /** Rewind card art (king-crimson.png, teto.png, ...) lives here. */
+    private static final String REWIND_IMAGE_PATH = "/DRJS-prototype/images/rewindImages/";
+
+    // title, date range, song count, card image file name
     private static final List<String[]> demoRewinds = new ArrayList<>(List.of(
             new String[]{"Spring 2026", "Mar 1, 2026 – May 31, 2026", "727", "king-crimson.png"},
             new String[]{"Vocaloid Summer 2026", "Jun 1, 2026 – Aug 31, 2026", "512", "teto.png"}));
+    private RewindDao rewindDao;
 
     @FXML private Circle profileCircle;
     @FXML private FlowPane rewindCards;
 
     @FXML
     private void initialize() {
+        rewindDao = new RewindDao();
+        Avatars.apply(profileCircle, UserSession.getInstance().getCurrentUser());
         profileCircle.setCursor(Cursor.HAND);
-        getProfilePicture();
         refreshCards();
-    }
-
-    private void getProfilePicture() {
-        Image image = new Image(getClass().getResource("/DRJS-prototype/images/triple-t.png").toExternalForm());
-        profileCircle.setFill(new ImagePattern(image));
     }
 
     private void refreshCards() {
         rewindCards.getChildren().clear();
 
-        for (String[] demo : new ArrayList<>(demoRewinds)) {
-            rewindCards.getChildren().add(buildCard(demo[0], demo[1], demo[2], demo[3],
-                    () -> demoRewinds.remove(demo)));
-        }
+        // ----- Demo Rewind Cards -----
+        //for (String[] demo : new ArrayList<>(demoRewinds)) {
+        //    rewindCards.getChildren().add(buildCard(demo[0], demo[1], demo[2], demo[3],
+        //            () -> demoRewinds.remove(demo)));
+        //}
+        int userId = Integer.parseInt(UserSession.getInstance().getCurrentUser().getUserID());
 
         for (Rewind r : new ArrayList<>(UserSession.getInstance().getUserRewinds())) {
-            String range = r.getDateRange().getStart().format(DATE_FORMAT)
-                    + " – " + r.getDateRange().getEnd().format(DATE_FORMAT);
-            rewindCards.getChildren().add(buildCard(r.getTitle(), range,
-                    String.valueOf(r.getSongsMap().size()),
-                    () -> UserSession.getInstance().getUserRewinds().remove(r)));
+            int rewindId = Integer.parseInt(r.getRewindId());
+            rewindCards.getChildren().add(buildCard(r,
+                    () -> {
+                UserSession.getInstance().getUserRewinds().remove(r);
+                rewindDao.delete(userId, rewindId);
+            }));
         }
     }
 
+    /** Loads a button icon, or returns null (and prints which one) if the file isn't there. */
     private ImageView loadButtonIcon(String fileName) {
-        URL url = getClass().getResource("/DRJS-prototype/images/" + fileName);
+        URL url = getClass().getResource(ICON_PATH + fileName);
         if (url == null) {
-            System.out.println("Missing icon: " + fileName);
+            System.out.println("[Icons] Missing icon: " + ICON_PATH + fileName);
             return null;
         }
         ImageView view = new ImageView(new Image(url.toExternalForm()));
@@ -84,7 +93,38 @@ public class MainViewController {
         return view;
     }
 
-    private VBox buildCard(String title, String range, String songCount, Runnable onRemove) {
+    /**
+     * The 56x56 art on the right of a card. Uses the image if there is one and it loads;
+     * otherwise a gray rounded square, so a missing file never crashes the dashboard.
+     */
+    private Node buildCardArt(String imageFile) {
+        URL url = (imageFile == null) ? null : getClass().getResource(REWIND_IMAGE_PATH + imageFile);
+
+        if (url == null) {
+            if (imageFile != null) {
+                System.out.println("[Images] Missing rewind image: " + REWIND_IMAGE_PATH + imageFile);
+            }
+            Rectangle placeholder = new Rectangle(56, 56);
+            placeholder.setArcWidth(6);
+            placeholder.setArcHeight(6);
+            placeholder.setFill(Color.web("#c0c5c9"));
+            placeholder.getStyleClass().add("album-art");
+            return placeholder;
+        }
+
+        ImageView art = new ImageView(new Image(url.toExternalForm()));
+        art.setFitHeight(56);
+        art.setFitWidth(56);
+
+        Rectangle clip = new Rectangle(56, 56);   // rounds the corners of the picture
+        clip.setArcWidth(6);
+        clip.setArcHeight(6);
+        art.setClip(clip);
+        return art;
+    }
+
+    /** One card. imageFile can be null for a gray placeholder. */
+    private VBox buildCard(String title, String range, String songCount, String imageFile, Runnable onRemove) {
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("card-title");
         Label rangeLabel = new Label(range);
@@ -95,13 +135,7 @@ public class MainViewController {
         VBox text = new VBox(4, titleLabel, rangeLabel, songsLabel);
         HBox.setHgrow(text, Priority.ALWAYS);
 
-        Rectangle art = new Rectangle(56, 56);
-        art.setArcWidth(6);
-        art.setArcHeight(6);
-        art.setFill(Color.web("#c0c5c9"));
-        art.getStyleClass().add("album-art");
-
-        HBox top = new HBox(12, text, art);
+        HBox top = new HBox(12, text, buildCardArt(imageFile));
 
         Button viewButton = new Button("View Rewind");
         viewButton.setGraphic(loadButtonIcon("view.png"));
@@ -111,7 +145,7 @@ public class MainViewController {
         Button editButton = new Button("Edit");
         editButton.setGraphic(loadButtonIcon("edit.png"));
         editButton.getStyleClass().addAll("button-small", "button-secondary");
-        editButton.setOnAction(e -> onEditRewind());
+        editButton.setOnAction(e -> onEditRewind(null));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -129,28 +163,23 @@ public class MainViewController {
         return card;
     }
 
-    private VBox buildCard(String title, String range, String songCount, String imagePath, Runnable onRemove) {
+    /* buildCard Version with the Rewind as the parameter */
+    private VBox buildCard(Rewind rewind, Runnable onRemove) {
+        String title = rewind.getTitle();
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("card-title");
+        DateRange dateRange = rewind.getDateRange();
+        String range = dateRange.getStart().format(DATE_FORMAT)
+                + " – " + dateRange.getEnd().format(DATE_FORMAT);
         Label rangeLabel = new Label(range);
         rangeLabel.getStyleClass().add("card-meta");
-        Label songsLabel = new Label(songCount + " songs analyzed");
+        Label songsLabel = new Label(rewind.getSongsMap().size() + " songs analyzed");
         songsLabel.getStyleClass().add("card-songs");
 
         VBox text = new VBox(4, titleLabel, rangeLabel, songsLabel);
         HBox.setHgrow(text, Priority.ALWAYS);
 
-        Image image = new Image(getClass().getResource("/DRJS-prototype/images/" + imagePath).toExternalForm());
-        ImageView art = new ImageView(image);
-        art.setFitHeight(56);
-        art.setFitWidth(56);
-
-        Rectangle clip = new Rectangle(56,56);
-        clip.setArcWidth(6);
-        clip.setArcHeight(6);
-        art.setClip(clip);
-
-        HBox top = new HBox(12, text, art);
+        HBox top = new HBox(12, text, buildCardArt(rewind.getImagePath()));
 
         Button viewButton = new Button("View Rewind");
         viewButton.setGraphic(loadButtonIcon("view.png"));
@@ -160,7 +189,7 @@ public class MainViewController {
         Button editButton = new Button("Edit");
         editButton.setGraphic(loadButtonIcon("edit.png"));
         editButton.getStyleClass().addAll("button-small", "button-secondary");
-        editButton.setOnAction(e -> onEditRewind());
+        editButton.setOnAction(e -> onEditRewind(rewind));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -181,7 +210,7 @@ public class MainViewController {
     private void confirmDelete(String title, Runnable onRemove) {
         Alert confirm = new Alert(Alert.AlertType.ERROR);
         confirm.setTitle("Delete Rewind");
-        confirm.setGraphic(new ImageView(new Image(getClass().getResource("/DRJS-prototype/images/delete-warning.png").toExternalForm())));
+        confirm.setGraphic(loadButtonIcon("delete-warning.png"));
 
         // Setting up labels and buttons
         Label deleteLabel = new Label("Delete \"" + title + "\"?");
@@ -236,8 +265,8 @@ public class MainViewController {
     }
 
     // Rewind is null for now; This would be the rewind clicked later
-    private void onEditRewind() {
-        Navigator.showCreateEdit(CreateEditController.PageState.EDIT, null);
+    private void onEditRewind(Rewind rewind) {
+        Navigator.showCreateEdit(CreateEditController.PageState.EDIT, rewind);
     }
 
     @FXML

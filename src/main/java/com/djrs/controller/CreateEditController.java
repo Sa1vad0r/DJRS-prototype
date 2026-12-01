@@ -1,6 +1,7 @@
 package com.djrs.controller;
 
 import com.djrs.io.InputValidator;
+import com.djrs.io.RewindDao;
 import com.djrs.model.*;
 import com.djrs.view.gui.Navigator;
 import javafx.beans.property.SimpleStringProperty;
@@ -28,6 +29,7 @@ public class CreateEditController {
     private UserSession currentSession;
     private Rewind currentRewind;
     private PageState pageState;
+    private RewindDao rewindDao;
 
     @FXML private Label pageTitleLabel;
     @FXML private TextField titleField;
@@ -59,12 +61,10 @@ public class CreateEditController {
     }
 
     public void initialize() {
-
         System.out.println("[Controller]: Loading system configuration data...");
+        rewindDao = new RewindDao();
 
-        if (pageState == PageState.EDIT) {
-            currentRewind = buildMockSpringRewind();
-        } else {
+        if (pageState == PageState.CREATE){
             currentRewind = new Rewind();
         }
 
@@ -297,9 +297,24 @@ public class CreateEditController {
         currentRewind.setTitle(title);
         currentRewind.setDateRange(range);
 
+        String strUserId = currentSession.getCurrentUser().getUserID();
+        int intUserId = Integer.parseInt(strUserId);
         if (pageState == PageState.CREATE) {
             currentRewind.setRewindId(UUID.randomUUID().toString());
             currentSession.addRewind(currentRewind);
+
+            if (strUserId == null || strUserId.isBlank()) {
+                errorLabel.setText("Invalid user id. Go back to the dashboard and try again.");
+                return;
+            }
+            rewindDao.create(intUserId, currentRewind);
+        } else {
+            if (strUserId == null || strUserId.isBlank()) {
+                errorLabel.setText("Invalid user id. Go back to the dashboard and try again.");
+                return;
+            }
+            rewindDao.update(intUserId, currentRewind);
+            System.out.println("You are in the edit page.");
         }
 
         Navigator.show(Navigator.DASHBOARD);
