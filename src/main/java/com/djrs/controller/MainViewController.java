@@ -7,6 +7,7 @@ import com.djrs.view.gui.Navigator;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -24,6 +25,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
 
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
@@ -42,8 +44,8 @@ public class MainViewController {
 
     @FXML
     private void initialize() {
-        getProfilePicture();
         profileCircle.setCursor(Cursor.HAND);
+        getProfilePicture();
         refreshCards();
     }
 
@@ -64,9 +66,22 @@ public class MainViewController {
             String range = r.getDateRange().getStart().format(DATE_FORMAT)
                     + " – " + r.getDateRange().getEnd().format(DATE_FORMAT);
             rewindCards.getChildren().add(buildCard(r.getTitle(), range,
-                    String.valueOf(r.getSongs().size()),
+                    String.valueOf(r.getSongsMap().size()),
                     () -> UserSession.getInstance().getUserRewinds().remove(r)));
         }
+    }
+
+    private ImageView loadButtonIcon(String fileName) {
+        URL url = getClass().getResource("/DRJS-prototype/images/" + fileName);
+        if (url == null) {
+            System.out.println("Missing icon: " + fileName);
+            return null;
+        }
+        ImageView view = new ImageView(new Image(url.toExternalForm()));
+        view.setFitWidth(16);
+        view.setFitHeight(16);
+        view.setPreserveRatio(true);
+        return view;
     }
 
     private VBox buildCard(String title, String range, String songCount, Runnable onRemove) {
@@ -89,12 +104,14 @@ public class MainViewController {
         HBox top = new HBox(12, text, art);
 
         Button viewButton = new Button("View Rewind");
+        viewButton.setGraphic(loadButtonIcon("view.png"));
         viewButton.getStyleClass().add("button-small");
         viewButton.setOnAction(e -> onView());
 
         Button editButton = new Button("Edit");
+        editButton.setGraphic(loadButtonIcon("edit.png"));
         editButton.getStyleClass().addAll("button-small", "button-secondary");
-        editButton.setDisable(true);
+        editButton.setOnAction(e -> onEditRewind());
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -136,12 +153,14 @@ public class MainViewController {
         HBox top = new HBox(12, text, art);
 
         Button viewButton = new Button("View Rewind");
+        viewButton.setGraphic(loadButtonIcon("view.png"));
         viewButton.getStyleClass().add("button-small");
         viewButton.setOnAction(e -> onView());
 
         Button editButton = new Button("Edit");
+        editButton.setGraphic(loadButtonIcon("edit.png"));
         editButton.getStyleClass().addAll("button-small", "button-secondary");
-        editButton.setDisable(true);
+        editButton.setOnAction(e -> onEditRewind());
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -160,13 +179,48 @@ public class MainViewController {
     }
 
     private void confirmDelete(String title, Runnable onRemove) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = new Alert(Alert.AlertType.ERROR);
         confirm.setTitle("Delete Rewind");
-        confirm.setHeaderText("Delete \"" + title + "\"?");
-        confirm.setContentText("This can't be undone.");
+        confirm.setGraphic(new ImageView(new Image(getClass().getResource("/DRJS-prototype/images/delete-warning.png").toExternalForm())));
+
+        // Setting up labels and buttons
+        Label deleteLabel = new Label("Delete \"" + title + "\"?");
+        deleteLabel.getStyleClass().add("title");
+        Label subtitle = new Label("This action is permanent and cannot be undone.");
+        subtitle.getStyleClass().add("subtitle");
+
+        VBox headerText = new VBox(deleteLabel, subtitle);
+        HBox header = new HBox(10, confirm.getGraphic(), headerText);
+        headerText.setAlignment(Pos.CENTER_LEFT);
+        header.setAlignment(Pos.CENTER_LEFT);
+        confirm.setGraphic(null);
+        confirm.getDialogPane().setHeader(header);
 
         ButtonType delete = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
         confirm.getButtonTypes().setAll(delete, ButtonType.CANCEL);
+
+        Button cancel = (Button) confirm.getDialogPane().lookupButton(ButtonType.CANCEL);
+        cancel.getStyleClass().add("button-secondary");
+        Button deleteButton = (Button) confirm.getDialogPane().lookupButton(delete);
+        deleteButton.getStyleClass().add("button-danger");
+
+        Label first = new Label("Are you sure you want to delete ");
+        Label titleLabel = new Label(title);
+        Label last = new Label("?");
+
+        first.getStyleClass().add("subtitle");
+        titleLabel.getStyleClass().add("subtitle-bold");
+        last.getStyleClass().add("subtitle");
+
+        HBox message = new HBox(0, first, titleLabel, last);
+        message.setAlignment(Pos.CENTER);
+
+        VBox content = new VBox(10, new Separator(), message);
+        content.setAlignment(Pos.CENTER);
+        content.setFillWidth(true);
+        content.setMaxWidth(Double.MAX_VALUE);
+
+        confirm.getDialogPane().setContent(content);
 
         URL css = getClass().getResource("/DRJS-prototype/style/theme.css");
         if (css != null) {
@@ -181,19 +235,24 @@ public class MainViewController {
         });
     }
 
-    @FXML
-    private void onLibrary() {
-        Navigator.show(Navigator.DASHBOARD);
+    // Rewind is null for now; This would be the rewind clicked later
+    private void onEditRewind() {
+        Navigator.showCreateEdit(CreateEditController.PageState.EDIT, null);
     }
 
     @FXML
     private void onAddRewind() {
-        Navigator.show(Navigator.CREATE_REWIND);
+        Navigator.showCreateEdit(CreateEditController.PageState.CREATE, null);
     }
 
     @FXML
     private void onView() {
         Navigator.show(Navigator.VIEW_REWIND);
+    }
+
+    @FXML
+    private void onOpenSettings() {
+        Navigator.show(Navigator.SETTINGS);
     }
 
     @FXML

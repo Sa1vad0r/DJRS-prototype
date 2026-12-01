@@ -1,33 +1,103 @@
 package com.djrs.model;
 
-import java.lang.reflect.Array;
-import java.util.ArrayList;
+import java.util.*;
 
 public class AnalysisReport {
     // Insights for the actual rewind presentation
     private int totalPlays;
     private ArrayList<Song> topSongs;
-    private ArrayList<String> topArtists;
-    private ArrayList<String> topGenres;
+    private ArrayList<Map.Entry<String, Integer>> topArtists;
+    private ArrayList<Map.Entry<String, Integer>> topGenres;
 
+    public AnalysisReport() {
+        totalPlays = 0;
+        topSongs = new ArrayList<>();
+        topArtists = new ArrayList<>();
+        topGenres = new ArrayList<>();
+    }
 
-    public int calculateTotalPlays(ArrayList<Song> songs) {
-        // TODO: Calculate total plays for the rewind
+    public boolean generateReport(Rewind rewind) {
+        if (rewind == null || rewind.getSongsMap().isEmpty()) {
+            totalPlays = 0;
+            return false;
+        }
+        Map<String, Song> songsMap = rewind.getSongsMap();
+
+        // ----- Count the total plays of the rewind -----
+        Map<String, Integer> playCounts = new LinkedHashMap<>();
+        for (Song song : songsMap.values()) {
+            int count = song.getPlays();
+
+            if (count == 0) continue;
+
+            totalPlays += count;
+            playCounts.merge(song.getSongID(), count, Integer::sum);
+        }
+
+        // ----- Sort the play counts by descending order -----
+        ArrayList<Map.Entry<String, Integer>> playCountEntries = new ArrayList<>(playCounts.entrySet());
+        Collections.sort(playCountEntries, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+
+        // Add to top songs
+        int index = 0;
+        for (Map.Entry<String, Integer> entry : playCountEntries) {
+            if (index >= songsMap.size()) break;
+            topSongs.add(songsMap.get(entry.getKey()));
+            index++;
+        }
+
+        // ----- Get artist count -----
+        Map<String, Integer> artistCounts = new LinkedHashMap<>();
+        for (Song song : songsMap.values()) {
+            int count = song.getPlays();
+            if (count == 0) continue;
+            artistCounts.merge(song.getArtists().get(0), count, Integer::sum);
+        }
+
+        ArrayList<Map.Entry<String, Integer>> artistEntries = new ArrayList<>(artistCounts.entrySet());
+        Collections.sort(artistEntries, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+
+        index = 0;
+        for (Map.Entry<String, Integer> entry : artistEntries) {
+            if (index >= songsMap.size()) break;
+            topArtists.add(entry);
+            index++;
+        }
+
+        // ----- Get genre count -----
+        Map<String, Integer> genreCounts = new LinkedHashMap<>();
+        for (Song song : songsMap.values()) {
+            int count = song.getPlays();
+            if (count == 0) continue;
+            genreCounts.merge(song.getGenres().get(0), count, Integer::sum);
+        }
+
+        ArrayList<Map.Entry<String, Integer>> genreEntries = new ArrayList<>(genreCounts.entrySet());
+        Collections.sort(genreEntries, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+
+        index = 0;
+        for (Map.Entry<String, Integer> entry : genreEntries) {
+            if (index >= songsMap.size()) break;
+            topGenres.add(entry);
+            index++;
+        }
+
+        return true;
+    }
+
+    public int getTotalPlays() {
         return totalPlays;
     }
 
     public ArrayList<Song> getTopSongs() {
-        // TODO: Return an arraylist of the top songs sorted from highest to lowest plays
         return topSongs;
     }
 
-    public ArrayList<String> getTopArtists() {
-        // TODO: Return an arraylist of the top artists sorted from highest to lowest plays
+    public ArrayList<Map.Entry<String, Integer>> getTopArtists() {
         return topArtists;
     }
 
-   public ArrayList<String> getTopGenres() {
-        // TODO: Return an arraylist of the top genres sorted from highest to lowest plays
+   public ArrayList<Map.Entry<String, Integer>> getTopGenres() {
        return topGenres;
    }
 }

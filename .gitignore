@@ -37,3 +37,5 @@ bin/
 
 ### Maven ###
 target/
+### Database ###
+data/*.db
