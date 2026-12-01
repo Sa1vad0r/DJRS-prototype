@@ -1,5 +1,6 @@
 package com.djrs.controller;
 
+import com.djrs.io.RewindDao;
 import com.djrs.model.DateRange;
 import com.djrs.model.Rewind;
 import com.djrs.model.User;
@@ -45,12 +46,14 @@ public class MainViewController {
     private static final List<String[]> demoRewinds = new ArrayList<>(List.of(
             new String[]{"Spring 2026", "Mar 1, 2026 – May 31, 2026", "727", "king-crimson.png"},
             new String[]{"Vocaloid Summer 2026", "Jun 1, 2026 – Aug 31, 2026", "512", "teto.png"}));
+    private RewindDao rewindDao;
 
     @FXML private Circle profileCircle;
     @FXML private FlowPane rewindCards;
 
     @FXML
     private void initialize() {
+        rewindDao = new RewindDao();
         Avatars.apply(profileCircle, UserSession.getInstance().getCurrentUser());
         profileCircle.setCursor(Cursor.HAND);
         refreshCards();
@@ -64,10 +67,15 @@ public class MainViewController {
         //    rewindCards.getChildren().add(buildCard(demo[0], demo[1], demo[2], demo[3],
         //            () -> demoRewinds.remove(demo)));
         //}
+        int userId = Integer.parseInt(UserSession.getInstance().getCurrentUser().getUserID());
 
         for (Rewind r : new ArrayList<>(UserSession.getInstance().getUserRewinds())) {
+            int rewindId = Integer.parseInt(r.getRewindId());
             rewindCards.getChildren().add(buildCard(r,
-                    () -> UserSession.getInstance().getUserRewinds().remove(r)));
+                    () -> {
+                UserSession.getInstance().getUserRewinds().remove(r);
+                rewindDao.delete(userId, rewindId);
+            }));
         }
     }
 
