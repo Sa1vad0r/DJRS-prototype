@@ -1,6 +1,5 @@
 package com.djrs.model;
 
-import java.lang.reflect.Array;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -90,7 +89,7 @@ public class Song {
     }
 
     public void setPlays(int plays) {
-        this.plays = plays;
+        this.plays = Math.max(0, plays);
     }
 
     public LocalDate getDateListened() {
@@ -99,6 +98,10 @@ public class Song {
 
     public void setDateListened(LocalDate dateListened) {
         this.dateListened = dateListened;
+    }
+
+    public void addPlay() {
+        this.plays++;
     }
 
     public String findArtist(String artistName) {
@@ -116,7 +119,7 @@ public class Song {
         sb.append("Song[").append("songID: ").append(songID).append(", title: ").append(title)
                 .append("\n").append(artists).append(", album: ").append(album).append("\n").append(genres)
                 .append(", plays: ").append(plays).append(", dateListened: ").append(dateListened)
-        .append("]");
+                .append("]");
         return sb.toString();
     }
 }

@@ -64,7 +64,7 @@ public class MainViewController {
             String range = r.getDateRange().getStart().format(DATE_FORMAT)
                     + " – " + r.getDateRange().getEnd().format(DATE_FORMAT);
             rewindCards.getChildren().add(buildCard(r.getTitle(), range,
-                    String.valueOf(r.getSongs().size()),
+                    String.valueOf(r.getSongsMap().size()),
                     () -> UserSession.getInstance().getUserRewinds().remove(r)));
         }
     }
