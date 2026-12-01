@@ -3,33 +3,33 @@ package com.djrs.controller;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
 import com.djrs.model.UsersData;
+import com.djrs.view.gui.AvatarPicker;
+import com.djrs.view.gui.Avatars;
 import com.djrs.view.gui.Navigator;
 import javafx.animation.PauseTransition;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.geometry.Pos;
-import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
-import javafx.scene.paint.ImagePattern;
+import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 
 import java.net.URL;
+import java.util.Optional;
 
 /**
- * Controller for settings.fxml.
- * Every @FXML field name must match a fx:id in the FXML,
+ * Controller for settings-view.fxml.
+ * Every @FXML field name must match an fx:id in the FXML,
  * and every @FXML method must match an onAction="#..." in the FXML.
  */
 public class SettingsController {
 
     /** Change this to match whatever your create-account screen requires. */
     private static final int MIN_PASSWORD_LENGTH = 4;
-
-    @FXML private Circle bigProfileCircle;
-    @FXML private Circle littleProfileCircle;
 
     @FXML private TextField displayNameField;
     @FXML private TextField usernameField;
@@ -38,6 +38,10 @@ public class SettingsController {
     @FXML private Label profileToast;
     @FXML private Label passwordToast;
     @FXML private Label dataToast;
+    @FXML private Label pictureToast;
+
+    @FXML private Circle profileAvatar;   // the big circle in the Profile section
+    @FXML private Circle navAvatar;       // the small circle in the top bar
 
     @FXML private Label profileError;
     @FXML private Label passwordError;
@@ -48,25 +52,21 @@ public class SettingsController {
     /** Runs once after the FXML loads: fills the fields from the logged-in user. */
     @FXML
     private void initialize() {
-        getProfilePicture();
         User user = session.getCurrentUser();
 
         displayNameField.setText((nz(user.getFirstName()) + " " + nz(user.getLastName())).trim());
         usernameField.setText(nz(user.getUserName()));
+
+        Avatars.apply(profileAvatar, user);
+        Avatars.apply(navAvatar, user);
 
         hide(profileError);
         hide(passwordError);
         hide(dangerError);
     }
 
-    private void getProfilePicture() {
-        Image image = new Image(getClass().getResource("/DRJS-prototype/images/triple-t.png").toExternalForm());
-        littleProfileCircle.setFill(new ImagePattern(image));
-        bigProfileCircle.setFill(new ImagePattern(image));
-    }
+    // ---------- top bar ----------
 
-
-    // ---------- Back to Dashboard ----------
     @FXML
     private void onBack() {
         Navigator.show(Navigator.DASHBOARD);
@@ -75,9 +75,43 @@ public class SettingsController {
     // ---------- Profile ----------
 
     @FXML
-    private void onChangePicture() {
-        // TODO: Add functionality
-        System.out.println("Change picture clicked");
+    private void onChangePicture(ActionEvent event) {
+        hide(profileError);
+
+        User current = session.getCurrentUser();
+        if (nz(current.getUserID()).isEmpty()) {
+            showError(profileError, "No user is signed in.");
+            return;
+        }
+
+        // 1. Open the pop-up with the built-in pictures and wait for a choice
+        // The window comes from the button that was clicked, so this works even if a circle's fx:id is missing
+        Optional<String> choice = AvatarPicker.show(
+                ((Node) event.getSource()).getScene().getWindow(), current.getProfilePicturePath());
+        if (choice.isEmpty()) {
+            return;   // they pressed Cancel or closed the pop-up
+        }
+        String fileName = choice.get();
+
+        // 2. Find their saved record and remember the choice
+        UsersData data = loadUsers();
+        User stored = findById(data, current.getUserID());
+        if (stored == null) {
+            showError(profileError, "Couldn't find your account in the saved data.");
+            return;
+        }
+        stored.setProfilePicturePath(fileName);
+
+        // 3. Save, update the signed-in user, and repaint both circles
+        if (!data.saveDataToFile()) {
+            showError(profileError, "Couldn't save your picture. Try again.");
+            return;
+        }
+        current.setProfilePicturePath(fileName);
+        Avatars.apply(profileAvatar, current);
+        Avatars.apply(navAvatar, current);
+
+        showToast(pictureToast);
     }
 
     @FXML
@@ -188,7 +222,7 @@ public class SettingsController {
     @FXML
     private void onDeleteData() {
         hide(dangerError);
-        if (confirm("Data", "Delete all of your rewinds? This cannot be undone.")) {
+        if (confirm("Delete all of your rewinds? This cannot be undone.")) {
             session.getUserRewinds().clear();
             showToast(dataToast);
         }
@@ -197,7 +231,7 @@ public class SettingsController {
     @FXML
     private void onDeleteAccount() {
         hide(dangerError);
-        if (!confirm("Account", "Delete your account? This cannot be undone.")) {
+        if (!confirm("Delete your account? This cannot be undone.")) {
             return;
         }
 
@@ -315,9 +349,9 @@ public class SettingsController {
 
         URL css = getClass().getResource("/DRJS-prototype/style/theme.css");
         if (css != null) {
-            confirm.getDialogPane().getStylesheets().add(css.toExternalForm());
+            alert.getDialogPane().getStylesheets().add(css.toExternalForm());
         }
 
-        return confirm.showAndWait().filter(b -> b == ButtonType.OK).isPresent();
+        return alert.showAndWait().filter(b -> b == ButtonType.OK).isPresent();
     }
 }
