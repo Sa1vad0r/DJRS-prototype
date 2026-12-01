@@ -11,6 +11,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Create, read, update and delete rewinds (with their songs).
@@ -66,7 +69,7 @@ public class RewindDao {
                 }
             }
             for (Rewind rewind : rewinds) {
-                rewind.setSongs(songDao.findByRewind(c, Integer.parseInt(rewind.getRewindId())));
+                rewind.setSongsMap(toMap(songDao.findByRewind(c, Integer.parseInt(rewind.getRewindId()))));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -84,7 +87,7 @@ public class RewindDao {
                     return null;
                 }
                 Rewind rewind = map(rs);
-                rewind.setSongs(songDao.findByRewind(c, rewindId));
+                rewind.setSongsMap(toMap(songDao.findByRewind(c, rewindId)));
                 return rewind;
             }
         } catch (SQLException e) {
@@ -147,6 +150,28 @@ public class RewindDao {
         }
     }
 
+    /** Deletes every rewind a user has. Their imported songs stay. */
+    public boolean deleteAllForUser(int userId) {
+        try (Connection c = Database.connect()) {
+            c.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps = c.prepareStatement("DELETE FROM rewinds WHERE user_id = ?")) {
+                    ps.setInt(1, userId);
+                    ps.executeUpdate();
+                }
+                songDao.deleteOrphanManualSongs(c, userId);
+                c.commit();
+                return true;
+            } catch (SQLException ex) {
+                c.rollback();
+                throw ex;
+            }
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            return false;
+        }
+    }
+
     // Saves each song (new ones get a real id) and rewrites the rewind's song links.
     private void saveSongs(Connection c, int userId, int rewindId, Rewind rewind) throws SQLException {
         try (PreparedStatement del = c.prepareStatement("DELETE FROM rewind_songs WHERE rewind_id = ?")) {
@@ -155,14 +180,24 @@ public class RewindDao {
         }
         try (PreparedStatement link = c.prepareStatement(
                 "INSERT OR IGNORE INTO rewind_songs (rewind_id, song_id) VALUES (?, ?)")) {
-            for (Song song : rewind.getSongs()) {
-                int songId = songDao.save(c, userId, song);
+            ArrayList<Song> saved = new ArrayList<>(rewind.getSongsMap().values());
+            for (Song song : saved) {
+                int songId = songDao.save(c, userId, song); // new songs get their real id here
                 link.setInt(1, rewindId);
                 link.setInt(2, songId);
                 link.executeUpdate();
             }
+            rewind.setSongsMap(toMap(saved)); // re-key the map by the songs' real ids
         }
         songDao.deleteOrphanManualSongs(c, userId);
+    }
+
+    private static Map<String, Song> toMap(List<Song> songs) {
+        Map<String, Song> map = new LinkedHashMap<>();
+        for (Song song : songs) {
+            map.put(song.getSongID(), song);
+        }
+        return map;
     }
 
     private Rewind map(ResultSet rs) throws SQLException {

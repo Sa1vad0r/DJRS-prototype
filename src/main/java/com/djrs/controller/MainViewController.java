@@ -68,7 +68,7 @@ public class MainViewController {
                     + " – " + r.getDateRange().getEnd().format(DATE_FORMAT);
             // null image = gray placeholder square
             rewindCards.getChildren().add(buildCard(r.getTitle(), range,
-                    String.valueOf(r.getSongsMap().size()),
+                    String.valueOf(r.getSongsMap().size()), null,
                     () -> UserSession.getInstance().getUserRewinds().remove(r)));
         }
     }
