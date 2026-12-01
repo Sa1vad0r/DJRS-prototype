@@ -16,8 +16,7 @@ import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.function.Function;
 
 public class CreateEditController {
@@ -165,8 +164,8 @@ public class CreateEditController {
     }
 
     private void refreshTracks() {
-        tracksTable.setItems(FXCollections.observableArrayList(currentRewind.getSongs()));
-        tracksLabel.setText("Tracks (" + currentRewind.getSongs().size() + ")");
+        tracksTable.setItems(FXCollections.observableArrayList(currentRewind.getSongsMap().values()));
+        tracksLabel.setText("Tracks (" + currentRewind.getSongsMap().size() + ")");
     }
 
     private ArrayList<String> splitList(String text) {
@@ -299,7 +298,7 @@ public class CreateEditController {
         currentRewind.setDateRange(range);
 
         if (pageState == PageState.CREATE) {
-            currentRewind.setRewindId(String.valueOf(currentSession.getUserRewinds().size() + 1));
+            currentRewind.setRewindId(UUID.randomUUID().toString());
             currentSession.addRewind(currentRewind);
         }
 
@@ -316,9 +315,9 @@ public class CreateEditController {
         System.out.printf("%s\n", "____________________________________________________________________________________________________________________________________________________________________________________");
     }
 
-    public void showTracks(ArrayList<Song> tracks) {
+    public void showTracks(Collection<Song> tracks) {
         if (tracks == null || tracks.isEmpty()) {
-            tracks = currentRewind.getSongs();
+            tracks = currentRewind.getSongsMap().values();
 
             if (tracks == null || tracks.isEmpty()) {
                 System.out.println("No songs found. Add songs first.");
@@ -409,7 +408,7 @@ public class CreateEditController {
     }
 
     public Song searchSong() {
-        if (currentRewind.getSongs() == null || currentRewind.getSongs().isEmpty()) {
+        if (currentRewind.getSongsMap() == null || currentRewind.getSongsMap().isEmpty()) {
             System.out.println("No songs found in the current rewind. Add songs first.");
             return null;
         }
@@ -444,7 +443,7 @@ public class CreateEditController {
     public void editSongInfo() {
         Song foundSong = searchSong();
 
-        if (foundSong == null || currentRewind.getSongs().isEmpty()) {
+        if (foundSong == null || currentRewind.getSongsMap().isEmpty()) {
             System.out.println("No songs found. Add songs first.");
             return;
         }
