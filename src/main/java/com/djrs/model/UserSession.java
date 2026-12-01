@@ -6,10 +6,12 @@ public class UserSession {
     private static UserSession instance = null;
     private User currentUser;
     private ArrayList<Rewind> userRewinds;
+    private String filePath;
 
     private UserSession(User currentUser) {
         this.currentUser = currentUser;
         userRewinds = new ArrayList<>();
+        filePath = getFilePath();
     }
 
     public static synchronized UserSession getInstance() {
@@ -33,5 +35,9 @@ public class UserSession {
 
     public void setCurrentUser(User currentUser) {
         this.currentUser = currentUser;
+    }
+
+    private String getFilePath() {
+        return "data/Users/" + currentUser.getUserName();
     }
 }
