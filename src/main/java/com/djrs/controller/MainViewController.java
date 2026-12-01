@@ -5,6 +5,7 @@ import com.djrs.model.User;
 import com.djrs.model.UserSession;
 import com.djrs.view.gui.Navigator;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -42,6 +43,7 @@ public class MainViewController {
     @FXML
     private void initialize() {
         getProfilePicture();
+        profileCircle.setCursor(Cursor.HAND);
         refreshCards();
     }
 
@@ -192,6 +194,11 @@ public class MainViewController {
     @FXML
     private void onView() {
         Navigator.show(Navigator.VIEW_REWIND);
+    }
+
+    @FXML
+    private void onProfile() {
+        Navigator.showModal(Navigator.PROFILE_MODAL, "Profile");
     }
 
     @FXML

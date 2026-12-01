@@ -41,7 +41,7 @@ public class Rewind {
         this.title = title;
     }
 
-    private String getRewindId() {
+    public String getRewindId() {
         return rewindId;
     }
 
@@ -63,12 +63,21 @@ public class Rewind {
 
     public boolean addSong(Song song) {
         if (song != null && !songs.contains(song)) {
-            // For now, song ID is the index of the song in the list + 1
-            song.setSongID(String.format("%d",songs.size() + 1));
+            if (!hasDatabaseId(song)) {
+                song.setSongID(String.valueOf(-(songs.size() + 1)));
+            }
             songs.add(song);
             return true;
         }
         return false;
+    }
+
+    private boolean hasDatabaseId(Song song) {
+        try {
+            return Integer.parseInt(song.getSongID()) > 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     public void setDateRange(DateRange dateRange) {

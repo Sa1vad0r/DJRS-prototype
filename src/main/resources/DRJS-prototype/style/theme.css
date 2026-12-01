@@ -268,3 +268,14 @@
 .button-secondary:hover { -fx-background-color: rgba(255,255,255,0.2); }
 .button-trash       { -fx-background-color: transparent; -fx-text-fill: -djrs-danger; }
 .button-trash:hover { -fx-background-color: rgba(255,255,255,0.12); }
+
+/* ---------- Charts (profile modal: plays per month, top artists) ---------- */
+.chart { -fx-background-color: transparent; }
+.chart-title { -fx-text-fill: -djrs-text; -fx-font-size: 14px; -fx-font-weight: bold; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-vertical-grid-lines, .chart-horizontal-grid-lines { -fx-stroke: -djrs-border; }
+.chart-vertical-zero-line, .chart-horizontal-zero-line { -fx-stroke: -djrs-border; }
+.axis { -fx-tick-label-fill: -djrs-text-muted; -fx-tick-label-font-size: 11px; }
+.axis-tick-mark, .axis-minor-tick-mark { -fx-stroke: -djrs-border; }
+.default-color0.chart-series-line { -fx-stroke: -djrs-accent; -fx-stroke-width: 2px; }
+.default-color0.chart-bar { -fx-bar-fill: -djrs-primary; }
