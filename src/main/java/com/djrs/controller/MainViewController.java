@@ -58,10 +58,11 @@ public class MainViewController {
     private void refreshCards() {
         rewindCards.getChildren().clear();
 
-        for (String[] demo : new ArrayList<>(demoRewinds)) {
-            rewindCards.getChildren().add(buildCard(demo[0], demo[1], demo[2], demo[3],
-                    () -> demoRewinds.remove(demo)));
-        }
+        // ----- Demo Rewind Cards -----
+        //for (String[] demo : new ArrayList<>(demoRewinds)) {
+        //    rewindCards.getChildren().add(buildCard(demo[0], demo[1], demo[2], demo[3],
+        //            () -> demoRewinds.remove(demo)));
+        //}
 
         for (Rewind r : new ArrayList<>(UserSession.getInstance().getUserRewinds())) {
             String range = r.getDateRange().getStart().format(DATE_FORMAT)
