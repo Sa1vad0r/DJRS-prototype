@@ -7,16 +7,14 @@ import com.djrs.model.User;
 import com.djrs.model.UserSession;
 import com.djrs.view.gui.Avatars;
 import com.djrs.view.gui.Navigator;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
-import javafx.scene.control.Separator;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
@@ -46,20 +44,50 @@ public class MainViewController {
     private static final List<String[]> demoRewinds = new ArrayList<>(List.of(
             new String[]{"Spring 2026", "Mar 1, 2026 – May 31, 2026", "727", "king-crimson.png"},
             new String[]{"Vocaloid Summer 2026", "Jun 1, 2026 – Aug 31, 2026", "512", "teto.png"}));
+
     private RewindDao rewindDao;
+
+    private final ObservableList<Rewind> allRewinds = FXCollections.observableArrayList();
 
     @FXML private Circle profileCircle;
     @FXML private FlowPane rewindCards;
+    @FXML private TextField searchField;
 
     @FXML
     private void initialize() {
         rewindDao = new RewindDao();
         Avatars.apply(profileCircle, UserSession.getInstance().getCurrentUser());
         profileCircle.setCursor(Cursor.HAND);
-        refreshCards();
+        setupSearchBar();
+        allRewinds.setAll(UserSession.getInstance().getUserRewinds());
+        refreshCards(allRewinds);
     }
 
-    private void refreshCards() {
+    private void setupSearchBar() {
+        FilteredList<Rewind> filtered = new FilteredList<>(allRewinds, rewind -> true);
+
+        // Set up search bar's listener
+        searchField.textProperty().addListener((observable, oldText, newText) -> {
+           String query = (newText == null) ? "" : newText.trim().toLowerCase();
+           filtered.setPredicate(rewind -> query.isEmpty() || matches(rewind, query));
+           refreshCards(filtered);
+        });
+    }
+
+    // Helper function for matching rewind in search field
+    private boolean matches(Rewind rewind, String query) {
+        // Matches title of the rewind to the query
+        if (rewind.getTitle() != null && rewind.getTitle().toLowerCase().contains(query)) {
+            System.out.println("Search matches!");
+            return true;
+        }
+
+        return false;
+    }
+
+    private void refreshCards(List<Rewind> rewinds) {
+        System.out.println("Refreshing rewinds..");
+        System.out.println(rewinds);
         rewindCards.getChildren().clear();
 
         // ----- Demo Rewind Cards -----
@@ -69,10 +97,11 @@ public class MainViewController {
         //}
         int userId = Integer.parseInt(UserSession.getInstance().getCurrentUser().getUserID());
 
-        for (Rewind r : new ArrayList<>(UserSession.getInstance().getUserRewinds())) {
+        for (Rewind r : rewinds) {
             int rewindId = Integer.parseInt(r.getRewindId());
             rewindCards.getChildren().add(buildCard(r,
                     () -> {
+                allRewinds.remove(r);
                 UserSession.getInstance().getUserRewinds().remove(r);
                 rewindDao.delete(userId, rewindId);
             }));
@@ -259,7 +288,7 @@ public class MainViewController {
         confirm.showAndWait().ifPresent(choice -> {
             if (choice == delete) {
                 onRemove.run();
-                refreshCards();
+                refreshCards(allRewinds);
             }
         });
     }
