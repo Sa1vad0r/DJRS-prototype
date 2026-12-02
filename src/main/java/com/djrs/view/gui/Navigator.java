@@ -19,6 +19,8 @@ public class Navigator {
     public static final String VIEW_REWIND = "/DRJS-prototype/layouts/rewind.fxml";
     public static final String PROFILE_MODAL = "/DRJS-prototype/layouts/profile-modal.fxml";
     public static final String SETTINGS = "/DRJS-prototype/layouts/settings.fxml";
+
+
     private static Scene scene;
 
     public static void init(Scene s) {
