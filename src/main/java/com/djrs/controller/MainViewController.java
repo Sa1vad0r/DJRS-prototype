@@ -184,7 +184,7 @@ public class MainViewController {
         Button viewButton = new Button("View Rewind");
         viewButton.setGraphic(loadButtonIcon("view.png"));
         viewButton.getStyleClass().add("button-small");
-        viewButton.setOnAction(e -> onView());
+        viewButton.setOnAction(e -> onViewRewind(rewind));
 
         Button editButton = new Button("Edit");
         editButton.setGraphic(loadButtonIcon("edit.png"));
@@ -264,7 +264,6 @@ public class MainViewController {
         });
     }
 
-    // Rewind is null for now; This would be the rewind clicked later
     private void onEditRewind(Rewind rewind) {
         Navigator.showCreateEdit(CreateEditController.PageState.EDIT, rewind);
     }
@@ -276,7 +275,10 @@ public class MainViewController {
 
     @FXML
     private void onView() {
-        Navigator.show(Navigator.VIEW_REWIND);
+    }
+
+    private void onViewRewind(Rewind rewind) {
+        Navigator.showRewindPresentation(rewind);
     }
 
     @FXML

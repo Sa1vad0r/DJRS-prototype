@@ -1,6 +1,7 @@
 package com.djrs.view.gui;
 
 import com.djrs.controller.CreateEditController;
+import com.djrs.controller.ViewRewindController;
 import com.djrs.model.Rewind;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -37,11 +38,24 @@ public class Navigator {
             throw new RuntimeException("Could not load " + fxmlPath, e);
         }
     }
+
     public static void showCreateEdit(CreateEditController.PageState state, Rewind rewind) {
         try {
             FXMLLoader loader = new FXMLLoader(
                     Navigator.class.getResource(CREATE_REWIND)); // your actual path
             loader.setControllerFactory(type -> new CreateEditController(state, rewind));
+            Parent root = loader.load();
+            scene.setRoot(root); // whatever your scene variable is called
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void showRewindPresentation(Rewind rewind) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    Navigator.class.getResource(VIEW_REWIND)); // your actual path
+            loader.setControllerFactory(type -> new ViewRewindController(rewind));
             Parent root = loader.load();
             scene.setRoot(root); // whatever your scene variable is called
         } catch (IOException e) {
