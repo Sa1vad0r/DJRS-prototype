@@ -12,6 +12,8 @@ public class Song {
     private ArrayList<String> genres;
     private int plays;
     private LocalDate dateListened;
+    private String spotifyUri;
+    private String imageUrl;
 
     public Song() {
         songID = "";
@@ -112,6 +114,14 @@ public class Song {
 
         return null;
     }
+
+    public String getSpotifyUri() { return spotifyUri; }
+
+    public void setSpotifyUri(String spotifyUri) { this.spotifyUri = spotifyUri; }
+
+    public String getImageUrl() { return imageUrl; }
+
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 
     @Override
     public String toString() {

@@ -109,11 +109,21 @@ public class Database {
         )"""
     );
 
+    /** Older databases don't have songs.image_url yet. If it already exists the ALTER fails, which is fine. */
+    private static void addImageUrlColumn(Statement s) {
+        try {
+            s.executeUpdate("ALTER TABLE songs ADD COLUMN image_url TEXT");
+        } catch (SQLException e) {
+            // duplicate column name = already migrated
+        }
+    }
+
     public static void init() {
         try (Connection c = connect(); Statement s = c.createStatement()) {
             for (String sql : TABLES) {
                 s.execute(sql);
             }
+            addImageUrlColumn(s);
         } catch (SQLException e) {
             e.printStackTrace();
         }

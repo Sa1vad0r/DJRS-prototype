@@ -8,6 +8,8 @@ import com.djrs.model.Song;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
 import com.djrs.view.gui.Avatars;
+import com.djrs.view.gui.SongArtCell;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -86,6 +88,7 @@ public class ProfileController {
     @FXML private Button editButton;
     @FXML private Button deleteButton;
     @FXML private TableView<Song> songsTable;
+    @FXML private TableColumn<Song, Song> artColumn;
     @FXML private TableColumn<Song, String> titleColumn;
     @FXML private TableColumn<Song, String> artistColumn;
     @FXML private TableColumn<Song, String> albumColumn;
@@ -218,6 +221,8 @@ public class ProfileController {
     }
 
     private void setupTable() {
+        artColumn.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue()));
+        artColumn.setCellFactory(col -> new SongArtCell());
         titleColumn.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTitle()));
         artistColumn.setCellValueFactory(d -> new SimpleStringProperty(String.join(", ", d.getValue().getArtists())));
         albumColumn.setCellValueFactory(d -> new SimpleStringProperty(

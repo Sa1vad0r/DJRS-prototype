@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="680" prefWidth="1000" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.djrs.controller.CreateEditController">
+<BorderPane prefHeight="680" prefWidth="1000" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.djrs.controller.CreateEditController">
 
     <top>
         <HBox styleClass="nav-bar">
@@ -48,10 +48,10 @@
                 <Label fx:id="errorLabel" styleClass="text-danger" text="" />
             </VBox>
 
-            <HBox alignment="CENTER_LEFT">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
                 <Label fx:id="tracksLabel" styleClass="heading" text="Tracks (0)" />
                 <Region HBox.hgrow="ALWAYS" />
-                <Button onAction="#onAddSong" styleClass="button-accent" text="Manually Add Song">
+                <Button onAction="#onAddSongInRange" styleClass="button-accent" text="Add Within Range">
                <graphic>
                   <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                      <image>
@@ -59,10 +59,20 @@
                      </image>
                   </ImageView>
                </graphic></Button>
+            <Button onAction="#onAddSong" styleClass="button-accent" text="Manually Add Song">
+               <graphic>
+                  <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../images/icons/plus.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+            </Button>
             </HBox>
 
             <TableView fx:id="tracksTable" VBox.vgrow="ALWAYS">
                 <columns>
+                    <TableColumn fx:id="artColumn" maxWidth="64.0" minWidth="64.0" prefWidth="64.0" sortable="false" text="" />
                     <TableColumn fx:id="titleColumn" text="Song Title" />
                     <TableColumn fx:id="artistColumn" text="Artist" />
                     <TableColumn fx:id="albumColumn" text="Album" />

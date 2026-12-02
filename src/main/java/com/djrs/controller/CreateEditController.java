@@ -2,6 +2,7 @@ package com.djrs.controller;
 
 import com.djrs.io.InputValidator;
 import com.djrs.io.RewindDao;
+import com.djrs.io.SongDao;
 import com.djrs.model.*;
 import com.djrs.view.gui.Navigator;
 import javafx.beans.property.SimpleStringProperty;
@@ -38,6 +39,7 @@ public class CreateEditController {
     @FXML private Label errorLabel;
     @FXML private Label tracksLabel;
     @FXML private TableView<Song> tracksTable;
+    @FXML private TableColumn<Song, Song> artColumn;
     @FXML private TableColumn<Song, String> titleColumn;
     @FXML private TableColumn<Song, String> artistColumn;
     @FXML private TableColumn<Song, String> albumColumn;
@@ -71,6 +73,14 @@ public class CreateEditController {
         if (tracksTable != null) {
             setupGui();
         }
+    }
+
+    private ArrayList<Song> getSongsInRange(DateRange range){
+        SongDao songs = new SongDao();
+        int userId = Integer.parseInt(currentSession.getCurrentUser().getUserID());
+        ArrayList<Song> songList = songs.songsInRange(userId, range);
+        System.out.printf("call worked");
+        return songList;
     }
 
     private void addMockSong(Rewind rewind, String id, String title, String artist,
@@ -145,6 +155,8 @@ public class CreateEditController {
             endPicker.setValue(currentRewind.getDateRange().getEnd().toLocalDate());
         }
 
+        artColumn.setCellValueFactory(d -> new javafx.beans.property.ReadOnlyObjectWrapper<>(d.getValue()));
+        artColumn.setCellFactory(col -> new com.djrs.view.gui.SongArtCell());
         titleColumn.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTitle()));
         artistColumn.setCellValueFactory(d -> new SimpleStringProperty(String.join(", ", d.getValue().getArtists())));
         albumColumn.setCellValueFactory(d -> new SimpleStringProperty(
@@ -176,6 +188,40 @@ public class CreateEditController {
             if (!trimmed.isEmpty()) items.add(trimmed);
         }
         return items;
+    }
+
+    @FXML
+    private void onAddSongInRange() {
+        if (startPicker.getValue() == null || endPicker.getValue() == null) {
+            errorLabel.setText("Pick the start and end dates before adding songs.");
+            return;
+        }
+        DateRange range;
+        try {
+            range = new DateRange(startPicker.getValue().atStartOfDay(), endPicker.getValue().atStartOfDay());
+        } catch (IllegalArgumentException e) {
+            errorLabel.setText("End date must not be before the start date.");
+            return;
+        }
+        errorLabel.setText("");
+        currentRewind.setDateRange(range);
+
+        Dialog<Song> dialog = new Dialog<>();
+        dialog.setTitle("Manually Add Song");
+        ButtonType addType = new ButtonType("Add Song", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(addType, ButtonType.CANCEL);
+
+        URL css = getClass().getResource("/DRJS-prototype/style/theme.css");
+        if (css != null) {
+            dialog.getDialogPane().getStylesheets().add(css.toExternalForm());
+        }
+
+        ArrayList<Song> songsInRange = getSongsInRange(range);
+        for(Song song : songsInRange) {
+            currentRewind.addSong(song);
+            System.out.printf("added song: %s\n", song);
+        }
+        refreshTracks();
     }
 
     @FXML

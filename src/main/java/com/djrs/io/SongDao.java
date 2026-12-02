@@ -27,7 +27,7 @@ public class SongDao {
     private static final String SEP = String.valueOf((char) 31);
 
     private static final String SELECT_SONG = """
-            SELECT s.id, s.title, s.plays, s.date_listened,
+            SELECT s.id, s.title, s.plays, s.date_listened, s.spotify_uri, s.image_url,
                    al.name AS album_name, al.tracks AS album_tracks,
                    (SELECT GROUP_CONCAT(a.name, char(31)) FROM song_artists sa
                       JOIN artists a ON a.id = sa.artist_id WHERE sa.song_id = s.id) AS artists,
@@ -114,6 +114,35 @@ public class SongDao {
                 ps.setString(2, from(range));
                 ps.setString(3, to(range));
                 ps.setInt(4, limit);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        top.add(new int[] { rs.getInt("first_id"), rs.getInt("total") });
+                    }
+                }
+            }
+            for (int[] row : top) {
+                ArrayList<Song> found = query(c, "WHERE s.id = ?", row[0]);
+                if (!found.isEmpty()) {
+                    found.get(0).setPlays(row[1]);
+                    result.add(found.get(0));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return result;
+    }
+    public ArrayList<Song> songsInRange(int userId, DateRange range) {
+        String sql = "SELECT MIN(id) AS first_id, SUM(plays) AS total FROM songs "
+                + "WHERE user_id = ? AND date_listened BETWEEN ? AND ? "
+                + "GROUP BY COALESCE(spotify_uri, 'id:' || id) ORDER BY total DESC";
+        ArrayList<Song> result = new ArrayList<>();
+        try (Connection c = Database.connect()) {
+            List<int[]> top = new ArrayList<>(); // {songId, totalPlays}
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                ps.setInt(1, userId);
+                ps.setString(2, from(range));
+                ps.setString(3, to(range));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         top.add(new int[] { rs.getInt("first_id"), rs.getInt("total") });
@@ -263,6 +292,18 @@ public class SongDao {
         }
     }
 
+    /** Remembers a cover-art URL for every row of this Spotify track, so we only ask Spotify once. */
+    public void saveImageUrl(String spotifyUri, String imageUrl) {
+        try (Connection c = Database.connect();
+             PreparedStatement ps = c.prepareStatement("UPDATE songs SET image_url = ? WHERE spotify_uri = ?")) {
+            ps.setString(1, imageUrl);
+            ps.setString(2, spotifyUri);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     // ================= Helpers =================
 
     private ArrayList<Song> query(Connection c, String tail, Object... params) throws SQLException {
@@ -283,9 +324,12 @@ public class SongDao {
     private Song map(ResultSet rs) throws SQLException {
         String albumName = rs.getString("album_name");
         Album album = albumName == null ? new Album() : new Album(albumName, rs.getInt("album_tracks"));
-        return new Song(String.valueOf(rs.getInt("id")), rs.getString("title"),
+        Song song = new Song(String.valueOf(rs.getInt("id")), rs.getString("title"),
                 split(rs.getString("artists")), album, split(rs.getString("genres")),
                 rs.getInt("plays"), LocalDate.parse(rs.getString("date_listened")));
+        song.setSpotifyUri(rs.getString("spotify_uri"));
+        song.setImageUrl(rs.getString("image_url"));
+        return song;
     }
 
     private static ArrayList<String> split(String joined) {
