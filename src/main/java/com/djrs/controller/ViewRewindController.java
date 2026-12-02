@@ -70,31 +70,39 @@ public class ViewRewindController {
 
     private void getStats() {
         getStatImages(); // Get images for the first and second pages
-        
+
         // First page: total plays
         String totalPlays = report.getTotalPlays() + " songs";
         songCountLabel.setText(totalPlays);
 
         // Second page: top song
-        Song topSong = report.getTopSongs().get(0);
-        String topSongPlays = String.valueOf(topSong.getPlays());
-        topSongLabel.setText(topSong.getTitle());
-        topSongArtistLabel.setText(topSong.getArtists().get(0)); // Just Show the first artist
-        songPlaysLabel.setText(topSongPlays);
-        
+        if (!report.getTopSongs().isEmpty()) {
+            Song topSong = report.getTopSongs().get(0);
+            String topSongPlays = String.valueOf(topSong.getPlays());
+            topSongLabel.setText(topSong.getTitle());
+            if (!topSong.getArtists().isEmpty()) {
+                topSongArtistLabel.setText(topSong.getArtists().get(0));
+            }
+            songPlaysLabel.setText(topSongPlays);
+        }
+
         // Third page: top artist
-        Map.Entry<String, Integer> topArist = report.getTopArtists().get(0);
-        String artist = topArist.getKey();
-        String artistPlays = String.valueOf(topArist.getValue());
-        artistNameLabel.setText(artist);
-        artistPlaysLabel.setText(artistPlays);
+        if (!report.getTopArtists().isEmpty()) {
+            Map.Entry<String, Integer> topArist = report.getTopArtists().get(0);
+            String artist = topArist.getKey();
+            String artistPlays = String.valueOf(topArist.getValue());
+            artistNameLabel.setText(artist);
+            artistPlaysLabel.setText(artistPlays);
+        }
 
         // Fourth page: top genre chart
-        String genre = report.getTopGenres().get(0).getKey();
-        String genresNum = String.valueOf(report.getTopGenres().size());
-        populateGenreChart();
-        topGenreLabel.setText(genre);
-        topGenresNumLabel.setText(genresNum);
+        if (!report.getTopGenres().isEmpty()) {
+            String genre = report.getTopGenres().get(0).getKey();
+            String genresNum = String.valueOf(report.getTopGenres().size());
+            populateGenreChart();
+            topGenreLabel.setText(genre);
+            topGenresNumLabel.setText(genresNum);
+        }
     }
 
     private void getGenreLegend(double pieTotal) {

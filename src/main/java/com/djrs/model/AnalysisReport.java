@@ -50,7 +50,7 @@ public class AnalysisReport {
         Map<String, Integer> artistCounts = new LinkedHashMap<>();
         for (Song song : songsMap.values()) {
             int count = song.getPlays();
-            if (count == 0) continue;
+            if (count == 0 || song.getArtists().isEmpty()) continue;
             artistCounts.merge(song.getArtists().get(0), count, Integer::sum);
         }
 
@@ -68,7 +68,7 @@ public class AnalysisReport {
         Map<String, Integer> genreCounts = new LinkedHashMap<>();
         for (Song song : songsMap.values()) {
             int count = song.getPlays();
-            if (count == 0) continue;
+            if (count == 0 || song.getGenres().isEmpty()) continue;
             genreCounts.merge(song.getGenres().get(0), count, Integer::sum);
         }
 

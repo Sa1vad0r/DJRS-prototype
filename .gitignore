@@ -39,3 +39,6 @@ bin/
 target/
 ### Database ###
 data/*.db
+
+### Spotify keys (never commit) ###
+spotify.properties
