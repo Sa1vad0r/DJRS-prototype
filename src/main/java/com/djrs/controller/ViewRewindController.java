@@ -39,6 +39,7 @@ public class ViewRewindController {
     @FXML private PieChart genreChart;
     @FXML private Circle artistCircle;
     @FXML private Rectangle songRectangle;
+    @FXML private Label rewindNameLabel;
     @FXML private Label songCountLabel;
     @FXML private Label songPlaysLabel;
     @FXML private Label topSongLabel;
@@ -69,6 +70,8 @@ public class ViewRewindController {
     }
 
     private void getStats() {
+        rewindNameLabel.setText(currentRewind.getTitle()); // Set the rewind title
+        
         getStatImages(); // Get images for the first and second pages
 
         // First page: total plays

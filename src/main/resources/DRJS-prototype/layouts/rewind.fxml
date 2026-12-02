@@ -6,9 +6,12 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.effect.GaussianBlur?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
@@ -31,14 +34,26 @@
                 <Region styleClass="segment" HBox.hgrow="ALWAYS" />
                 <Region styleClass="segment" HBox.hgrow="ALWAYS" />
             </HBox>
-
-            <HBox alignment="CENTER_LEFT">
-                <Label styleClass="app-logo" text="DJRS rewind" />
-                <Region HBox.hgrow="ALWAYS" />
-                <Label fx:id="rewindNameLabel" styleClass="label-muted" text="Vocaloid Summer 2026" />
-                <Region HBox.hgrow="ALWAYS" />
-                <Button fx:id="closeButton" mnemonicParsing="false" onAction="#onClose" styleClass="button-close" text="✕" />
-            </HBox>
+         <GridPane alignment="CENTER" prefHeight="30.0" prefWidth="649.0">
+           <columnConstraints>
+             <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+             <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+               <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+           </columnConstraints>
+           <rowConstraints>
+             <RowConstraints />
+             <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+           </rowConstraints>
+            <children>
+                   <Label maxWidth="1.7976931348623157E308" styleClass="app-logo" text="DJRS rewind" GridPane.rowIndex="1" />
+                   <Label fx:id="rewindNameLabel" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="label-muted" text="Vocaloid Summer 2026" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                   <Button fx:id="closeButton" alignment="CENTER_RIGHT" maxWidth="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onClose" prefHeight="32.0" prefWidth="43.0" styleClass="button-close" text="✕" GridPane.columnIndex="2" GridPane.halignment="RIGHT" GridPane.rowIndex="1">
+                  <GridPane.margin>
+                     <Insets />
+                  </GridPane.margin>
+               </Button>
+            </children>
+         </GridPane>
 
         </VBox>
     </top>
