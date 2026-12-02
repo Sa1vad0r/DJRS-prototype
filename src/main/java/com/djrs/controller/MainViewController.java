@@ -239,7 +239,7 @@ public class MainViewController {
     private void confirmDelete(String title, Runnable onRemove) {
         Alert confirm = new Alert(Alert.AlertType.ERROR);
         confirm.setTitle("Delete Rewind");
-        confirm.setGraphic(loadButtonIcon("delete-warning.png"));
+        confirm.setGraphic(new ImageView(new Image(ICON_PATH + "delete-warning.png")));
 
         // Setting up labels and buttons
         Label deleteLabel = new Label("Delete \"" + title + "\"?");
