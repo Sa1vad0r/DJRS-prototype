@@ -7,6 +7,8 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -27,7 +29,7 @@
 
                 <!-- Back to the main menu (the dashboard) -->
                 <Button fx:id="backButton" mnemonicParsing="false" text="←  Main Menu"
-                        styleClass="nav-link" onAction="#onBack"/>
+                        styleClass="button-accent, button-small" focusTraversable="false" onAction="#onBack"/>
 
                 <Region HBox.hgrow="ALWAYS"/>
 
@@ -70,7 +72,7 @@
                                                                 <Circle fx:id="bigProfileCircle" fill="#ffe95c" radius="32.0" styleClass="avatar"/>
                                                                 <Button fx:id="changePictureButton" mnemonicParsing="false"
                                                                         text="Change Profile Picture"
-                                                                        styleClass="button button-link button-tiny"
+                                                                        styleClass="button-link" focusTraversable="false"
                                                                         onAction="#onChangePicture"/>
                                                             </children>
                                                         </VBox>
@@ -104,7 +106,7 @@
                                                     <children>
                                                         <Button fx:id="saveProfileButton" mnemonicParsing="false" minWidth="-Infinity"
                                                                 text="✓  Save Profile"
-                                                                styleClass="button button-small button-accent"
+                                                                styleClass="button-accent" focusTraversable="false"
                                                                 onAction="#onSaveProfile"/>
                                                     </children>
                                                 </HBox>
@@ -142,7 +144,7 @@
                                                     <children>
                                                         <Button fx:id="savePasswordButton" mnemonicParsing="false" minWidth="-Infinity"
                                                                 text="✓  Save Password"
-                                                                styleClass="button button-small button-accent"
+                                                                styleClass="button-accent" focusTraversable="false"
                                                                 onAction="#onSavePassword"/>
                                                     </children>
                                                 </HBox>
@@ -162,13 +164,27 @@
                                                 <HBox spacing="10.0" alignment="CENTER_LEFT">
                                                     <children>
                                                         <Button fx:id="deleteDataButton" mnemonicParsing="false" minWidth="-Infinity"
-                                                                text="Delete Data"
-                                                                styleClass="button button-small button-secondary"
-                                                                onAction="#onDeleteData"/>
+                                                                text="Delete Data" styleClass="button-secondary" focusTraversable="false"
+                                                                onAction="#onDeleteData">
+                                                            <graphic>
+                                                                <ImageView fitHeight="20.0" fitWidth="20.0" preserveRatio="true" pickOnBounds="true">
+                                                                    <image>
+                                                                        <Image url="@../images/icons/delete-data.png"/>
+                                                                    </image>
+                                                                </ImageView>
+                                                            </graphic>
+                                                        </Button>
                                                         <Button fx:id="deleteAccountButton" mnemonicParsing="false" minWidth="-Infinity"
-                                                                text="Delete Account"
-                                                                styleClass="button button-small button-danger"
-                                                                onAction="#onDeleteAccount"/>
+                                                                text="Delete Account" styleClass="button-danger" focusTraversable="false"
+                                                                onAction="#onDeleteAccount">
+                                                            <graphic>
+                                                                <ImageView fitHeight="20.0" fitWidth="20.0" preserveRatio="true" pickOnBounds="true">
+                                                                    <image>
+                                                                        <Image url="@../images/icons/delete-acc.png"/>
+                                                                    </image>
+                                                                </ImageView>
+                                                            </graphic>
+                                                        </Button>
                                                     </children>
                                                 </HBox>
                                                 <Label fx:id="dangerError" styleClass="alert-error" wrapText="true" visible="false" managed="false"/>
@@ -188,7 +204,7 @@
                                                     <children>
                                                         <Button fx:id="signOutButton" mnemonicParsing="false" minWidth="-Infinity"
                                                                 text="Sign out"
-                                                                styleClass="button button-danger"
+                                                                styleClass="button-danger" focusTraversable="false"
                                                                 onAction="#onSignOut"/>
                                                     </children>
                                                 </HBox>
