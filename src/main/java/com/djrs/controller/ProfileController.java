@@ -7,6 +7,7 @@ import com.djrs.model.Album;
 import com.djrs.model.Song;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
+import com.djrs.view.gui.Avatars;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -31,11 +32,9 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.image.Image;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.Stage;
@@ -109,10 +108,7 @@ public class ProfileController {
         usernameLabel.setText("@" + user.getUserName());
 
         // Same picture as the nav bar avatar for now (MainViewController.getProfilePicture).
-        URL image = getClass().getResource("/DRJS-prototype/images/triple-t.png");
-        if (image != null) {
-            profilePicture.setFill(new ImagePattern(new Image(image.toExternalForm())));
-        }
+        Avatars.apply(profilePicture, user);
 
         setupTable();
         loadLibrary();

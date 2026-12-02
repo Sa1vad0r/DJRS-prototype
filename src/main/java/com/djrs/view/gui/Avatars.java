@@ -26,14 +26,25 @@ public final class Avatars {
             "commando.png", "djLanceRock.png", "killerQueen.png", "kingCrimson.png", "miku.png",
             "musicLady.png", "red.png", "spongebob.png", "teto.png", "triple-t.png");
 
+    /** Everyone who hasn't picked a picture (including every new account) gets this one. Must be in CHOICES. */
+    public static final String DEFAULT_PICTURE = "commando.png";
+
     private Avatars() { }
 
-    /** Paints the user's chosen picture into a circle. No picture chosen = circle keeps its current fill. */
+    /**
+     * The picture to actually show for a saved value: the saved file name if it's one of CHOICES,
+     * otherwise the default (blank, null, or an old/unknown value).
+     */
+    public static String resolve(String savedFileName) {
+        return (savedFileName != null && CHOICES.contains(savedFileName)) ? savedFileName : DEFAULT_PICTURE;
+    }
+
+    /** Paints the user's chosen picture into a circle, or the default picture if they haven't chosen one. */
     public static void apply(Circle circle, User user) {
         if (user == null) {
             return;
         }
-        paint(circle, user.getProfilePicturePath());
+        paint(circle, resolve(user.getProfilePicturePath()));
     }
 
     /**

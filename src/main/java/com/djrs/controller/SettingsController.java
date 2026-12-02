@@ -4,20 +4,24 @@ import com.djrs.io.RewindDao;
 import com.djrs.io.UserDao;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
+import com.djrs.view.gui.AvatarPicker;
+import com.djrs.view.gui.Avatars;
 import com.djrs.view.gui.Navigator;
 import javafx.animation.PauseTransition;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 
 import java.net.URL;
+import java.util.Optional;
 
 /**
  * Controller for settings.fxml.
@@ -51,7 +55,7 @@ public class SettingsController {
     /** Runs once after the FXML loads: fills the fields from the logged-in user. */
     @FXML
     private void initialize() {
-        getProfilePicture();
+        paintProfilePictures();
         User user = session.getCurrentUser();
 
         displayNameField.setText((nz(user.getFirstName()) + " " + nz(user.getLastName())).trim());
@@ -62,10 +66,11 @@ public class SettingsController {
         hide(dangerError);
     }
 
-    private void getProfilePicture() {
-        Image image = new Image(getClass().getResource("/DRJS-prototype/images/triple-t.png").toExternalForm());
-        littleProfileCircle.setFill(new ImagePattern(image));
-        bigProfileCircle.setFill(new ImagePattern(image));
+    /** Paints the signed-in user's chosen picture into both circles (gray if they haven't chosen one). */
+    private void paintProfilePictures() {
+        User user = session.getCurrentUser();
+        Avatars.apply(littleProfileCircle, user);
+        Avatars.apply(bigProfileCircle, user);
     }
 
 
@@ -78,9 +83,33 @@ public class SettingsController {
     // ---------- Profile ----------
 
     @FXML
-    private void onChangePicture() {
-        // TODO: Add functionality
-        System.out.println("Change picture clicked");
+    private void onChangePicture(ActionEvent event) {
+        hide(profileError);
+
+        User current = session.getCurrentUser();
+        if (idOf(current) <= 0) {
+            showError(profileError, "No user is signed in.");
+            return;
+        }
+
+        // 1. Pop-up with the built-in pictures. The window comes from the button that was clicked.
+        Optional<String> choice = AvatarPicker.show(
+                ((Node) event.getSource()).getScene().getWindow(), current.getProfilePicturePath());
+        if (choice.isEmpty()) {
+            return;   // they pressed Cancel
+        }
+        String fileName = choice.get();
+
+        // 2. Save it to the database so it survives signing out
+        if (!userDao.updateProfilePicture(idOf(current), fileName)) {
+            showError(profileError, "Couldn't save your picture. Try again.");
+            return;
+        }
+
+        // 3. Remember it on the signed-in user and repaint (the dashboard repaints when it loads)
+        current.setProfilePicturePath(fileName);
+        paintProfilePictures();
+        showToast(profileToast);
     }
 
     @FXML
@@ -259,11 +288,20 @@ public class SettingsController {
         wait.play();
     }
 
-    /** Pops up an OK/Cancel box (themed like the delete-rewind box). True if OK was clicked. */
+    /** Pops up a Delete/Cancel box (themed like the delete-rewind box). True if Delete was clicked. */
     private boolean confirm(String toDelete, String subtitleText) {
         Alert confirm = new Alert(Alert.AlertType.ERROR);
         confirm.setTitle("Delete " + toDelete);
-        confirm.setGraphic(new ImageView(new Image(getClass().getResource("/DRJS-prototype/images/delete-warning.png").toExternalForm())));
+        confirm.setGraphic(null);
+
+        // Warning icon is optional: if the file is missing the box still opens
+        URL warningUrl = getClass().getResource("/DRJS-prototype/images/icons/delete-warning.png");
+        ImageView warningIcon = null;
+        if (warningUrl == null) {
+            System.out.println("[Icons] Missing icon: /DRJS-prototype/images/icons/delete-warning.png");
+        } else {
+            warningIcon = new ImageView(new Image(warningUrl.toExternalForm()));
+        }
 
         // Setting up labels and buttons
         Label deleteLabel = new Label("Delete " + toDelete + "?");
@@ -272,10 +310,13 @@ public class SettingsController {
         subtitle.getStyleClass().add("subtitle");
 
         VBox headerVBox = new VBox(deleteLabel, subtitle);
-        HBox header = new HBox(10, confirm.getGraphic(), headerVBox);
         headerVBox.setAlignment(Pos.CENTER_LEFT);
+        HBox header = new HBox(10);
+        if (warningIcon != null) {
+            header.getChildren().add(warningIcon);
+        }
+        header.getChildren().add(headerVBox);
         header.setAlignment(Pos.CENTER_LEFT);
-        confirm.setGraphic(null);
         confirm.getDialogPane().setHeader(header);
 
         ButtonType delete = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
@@ -309,6 +350,7 @@ public class SettingsController {
             confirm.getDialogPane().getStylesheets().add(css.toExternalForm());
         }
 
-        return confirm.showAndWait().filter(b -> b == ButtonType.OK).isPresent();
+        // Compare with OUR "Delete" button type (not ButtonType.OK, which is a different button)
+        return confirm.showAndWait().filter(b -> b == delete).isPresent();
     }
 }

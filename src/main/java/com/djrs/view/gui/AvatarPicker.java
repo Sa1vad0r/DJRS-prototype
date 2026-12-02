@@ -61,7 +61,7 @@ public final class AvatarPicker {
             Circle option = new Circle(36);
             option.setFill(Color.web("#3a3a42"));          // gray shows if an image is missing
             option.getStyleClass().add("avatar-option");
-            if (fileName.equals(currentFileName)) {
+            if (fileName.equals(Avatars.resolve(currentFileName))) {
                 option.getStyleClass().add("avatar-option-selected");
             }
             Avatars.paint(option, fileName);

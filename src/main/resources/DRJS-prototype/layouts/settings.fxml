@@ -32,7 +32,7 @@
                 <Region HBox.hgrow="ALWAYS"/>
 
                 <TextField promptText="Search" prefWidth="200.0"/>
-                <Circle fx:id="navAvatar" fill="#ffe95c" radius="12.0" stroke="TRANSPARENT" strokeType="INSIDE" styleClass="avatar"/>
+                <Circle fx:id="littleProfileCircle" fill="#ffe95c" radius="12.0" stroke="TRANSPARENT" strokeType="INSIDE" styleClass="avatar"/>
             </children>
         </HBox>
     </top>
@@ -67,7 +67,7 @@
                                                         <!-- Avatar + change picture link -->
                                                         <VBox alignment="TOP_CENTER" spacing="6.0">
                                                             <children>
-                                                                <Circle fx:id="profileAvatar" fill="#ffe95c" radius="32.0" styleClass="avatar"/>
+                                                                <Circle fx:id="bigProfileCircle" fill="#ffe95c" radius="32.0" styleClass="avatar"/>
                                                                 <Button fx:id="changePictureButton" mnemonicParsing="false"
                                                                         text="Change Profile Picture"
                                                                         styleClass="button button-link button-tiny"
