@@ -58,8 +58,15 @@ mvn javafx:run    # Launch the JavaFX desktop application
 mvn test          # Run the test suite
 ```
 
+## Data Storage
+```text
+data/djrs.db
+```
+
 ## Importing Spotify Listening History
 - WIP
 
 ## Notes and Known Bugs
 - WIP
+- Images will not appear sometimes when on UTSA Wi-Fi.
+- 
