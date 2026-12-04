@@ -19,7 +19,7 @@ DJRS is a Java application that turns a user's listening history into Rewinds. T
 - **Local database:** Store user accounts, songs, artists, albums, genres, and Rewinds in a local SQLite database.
 
 ## Tech Stack
-Java 17 · Maven · Gson · JUnit 5 · JavaFX · SQLite · BCrypt · JUnit 5
+Java 25 · Maven · JavaFX · SQLite · BCrypt
 
 ## Project Structure
 ```text
@@ -44,7 +44,7 @@ DJRS/
 
 ### Prerequisites
 
-- JDK 17
+- JDK 25
 - Apache Maven
 - A desktop environment supported by JavaFX
 
@@ -55,18 +55,17 @@ From the project root (the directory containing `pom.xml`):
 ```bash
 mvn compile       # Compile the application
 mvn javafx:run    # Launch the JavaFX desktop application
-mvn test          # Run the test suite
 ```
 
 ## Data Storage
-```text
+```
 data/djrs.db
 ```
 
 ## Importing Spotify Listening History
-- WIP
+- using the Spotify_library folder go into profile after having logged in then hit choose that file from your computer and then import that after a moment  , it should light up the charts with your data.
 
 ## Notes and Known Bugs
-- WIP
-- Images will not appear sometimes when on UTSA Wi-Fi.
-- 
+- genre is a WIP
+- Images will not appear without api keys 
+  and will sometimes time out not allowing images to load
