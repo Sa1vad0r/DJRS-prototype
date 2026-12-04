@@ -7,11 +7,16 @@ import com.djrs.model.*;
 import com.djrs.view.gui.Navigator;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
 import java.net.URL;
@@ -31,6 +36,7 @@ public class CreateEditController {
     private Rewind currentRewind;
     private PageState pageState;
     private RewindDao rewindDao;
+    private DateRange currentDateRange;
 
     @FXML private Label pageTitleLabel;
     @FXML private TextField titleField;
@@ -38,7 +44,10 @@ public class CreateEditController {
     @FXML private DatePicker endPicker;
     @FXML private Label errorLabel;
     @FXML private Label tracksLabel;
+    @FXML private TextField searchField;
+    @FXML private TextField availableSongsSearch;
     @FXML private TableView<Song> tracksTable;
+    @FXML private TableView<Song> availableSongsTable;
     @FXML private TableColumn<Song, Song> artColumn;
     @FXML private TableColumn<Song, String> titleColumn;
     @FXML private TableColumn<Song, String> artistColumn;
@@ -46,6 +55,12 @@ public class CreateEditController {
     @FXML private TableColumn<Song, String> genreColumn;
     @FXML private TableColumn<Song, String> dateColumn;
     @FXML private TableColumn<Song, String> playsColumn;
+    @FXML private TableColumn<Song, Song> availableArtColumn;
+    @FXML private TableColumn<Song, String> availableTitleColumn;
+    @FXML private TableColumn<Song, Void> availableAddColumn;
+
+    private final ObservableList<Song> allTracks = FXCollections.observableArrayList();
+    private final ObservableList<Song> availableSongs = FXCollections.observableArrayList();
 
     public CreateEditController() {
         this(PageState.CREATE);
@@ -63,7 +78,6 @@ public class CreateEditController {
     }
 
     public void initialize() {
-        System.out.println("[Controller]: Loading system configuration data...");
         rewindDao = new RewindDao();
 
         if (pageState == PageState.CREATE){
@@ -78,9 +92,7 @@ public class CreateEditController {
     private ArrayList<Song> getSongsInRange(DateRange range){
         SongDao songs = new SongDao();
         int userId = Integer.parseInt(currentSession.getCurrentUser().getUserID());
-        ArrayList<Song> songList = songs.songsInRange(userId, range);
-        System.out.printf("call worked");
-        return songList;
+        return songs.songsInRange(userId, range);
     }
 
     private void addMockSong(Rewind rewind, String id, String title, String artist,
@@ -153,7 +165,12 @@ public class CreateEditController {
             titleField.setText(currentRewind.getTitle());
             startPicker.setValue(currentRewind.getDateRange().getStart().toLocalDate());
             endPicker.setValue(currentRewind.getDateRange().getEnd().toLocalDate());
+
+            if (pageTitleLabel.getParent() instanceof VBox cardVBox) {
+                cardVBox.setPadding(new Insets(16, 16, 16, 16));
+            }
         }
+
 
         artColumn.setCellValueFactory(d -> new javafx.beans.property.ReadOnlyObjectWrapper<>(d.getValue()));
         artColumn.setCellFactory(col -> new com.djrs.view.gui.SongArtCell());
@@ -166,18 +183,84 @@ public class CreateEditController {
                 d.getValue().getDateListened() != null ? d.getValue().getDateListened().toString() : "-"));
         playsColumn.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getPlays())));
 
-        // Style classes
         titleColumn.setCellFactory(styledCell("app-logo"));
         dateColumn.setCellFactory(styledCell("text-muted"));
         playsColumn.setCellFactory(styledCell("text-primary"));
 
+        FilteredList<Song> filtered = new FilteredList<>(allTracks, s -> true);
+        if (searchField != null) {
+            searchField.textProperty().addListener((obs, old, text) -> {
+                String q = text == null ? "" : text.trim().toLowerCase();
+                filtered.setPredicate(song -> q.isEmpty() || matches(song, q));
+            });
+        }
+        SortedList<Song> sorted = new SortedList<>(filtered);
+        sorted.comparatorProperty().bind(tracksTable.comparatorProperty());
+        tracksTable.setItems(sorted);
         tracksTable.setPlaceholder(new Label("No songs yet."));
+
+        setupAvailableSongsTable();
+        loadAvailableSongs();
         refreshTracks();
     }
 
+    private void setupAvailableSongsTable() {
+        availableArtColumn.setCellValueFactory(d -> new javafx.beans.property.ReadOnlyObjectWrapper<>(d.getValue()));
+        availableArtColumn.setCellFactory(col -> new com.djrs.view.gui.SongArtCell());
+        availableTitleColumn.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTitle()));
+
+        availableAddColumn.setCellFactory(param -> new TableCell<>() {
+            private final Button btn = new Button("+");
+            {
+                btn.setStyle("-fx-padding: 2px 8px; -fx-font-size: 12;");
+                btn.setOnAction(e -> {
+                    Song song = getTableView().getItems().get(getIndex());
+                    currentRewind.addSong(song);
+                    refreshTracks();
+                    availableSongs.remove(song);
+                });
+            }
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : btn);
+            }
+        });
+
+        FilteredList<Song> filtered = new FilteredList<>(availableSongs, s -> true);
+        availableSongsSearch.textProperty().addListener((obs, old, text) -> {
+            String q = text == null ? "" : text.trim().toLowerCase();
+            filtered.setPredicate(song -> q.isEmpty() || matches(song, q));
+        });
+        availableSongsTable.setItems(filtered);
+        availableSongsTable.setPlaceholder(new Label("No songs."));
+    }
+
+    private void loadAvailableSongs() {
+        int userId = Integer.parseInt(currentSession.getCurrentUser().getUserID());
+        SongDao songDao = new SongDao();
+        availableSongs.setAll(songDao.findByUser(userId));
+    }
+
     private void refreshTracks() {
-        tracksTable.setItems(FXCollections.observableArrayList(currentRewind.getSongsMap().values()));
+        allTracks.setAll(currentRewind.getSongsMap().values());
         tracksLabel.setText("Tracks (" + currentRewind.getSongsMap().size() + ")");
+    }
+
+    private boolean matches(Song song, String q) {
+        if (song.getTitle() != null && song.getTitle().toLowerCase().contains(q)) {
+            return true;
+        }
+        if (song.getAlbum() != null && song.getAlbum().getName() != null
+                && song.getAlbum().getName().toLowerCase().contains(q)) {
+            return true;
+        }
+        for (String artist : song.getArtists()) {
+            if (artist.toLowerCase().contains(q)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private ArrayList<String> splitList(String text) {
@@ -193,35 +276,22 @@ public class CreateEditController {
     @FXML
     private void onAddSongInRange() {
         if (startPicker.getValue() == null || endPicker.getValue() == null) {
-            errorLabel.setText("Pick the start and end dates before adding songs.");
-            return;
-        }
-        DateRange range;
-        try {
-            range = new DateRange(startPicker.getValue().atStartOfDay(), endPicker.getValue().atStartOfDay());
-        } catch (IllegalArgumentException e) {
-            errorLabel.setText("End date must not be before the start date.");
+            errorLabel.setText("Pick the start and end dates.");
             return;
         }
         errorLabel.setText("");
-        currentRewind.setDateRange(range);
 
-        Dialog<Song> dialog = new Dialog<>();
-        dialog.setTitle("Manually Add Song");
-        ButtonType addType = new ButtonType("Add Song", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(addType, ButtonType.CANCEL);
-
-        URL css = getClass().getResource("/DRJS-prototype/style/theme.css");
-        if (css != null) {
-            dialog.getDialogPane().getStylesheets().add(css.toExternalForm());
+        try {
+            currentDateRange = new DateRange(startPicker.getValue().atStartOfDay(), endPicker.getValue().atStartOfDay());
+            currentRewind.setDateRange(currentDateRange);
+            for (Song song : new ArrayList<>(availableSongs)) {
+                currentRewind.addSong(song);
+            }
+            availableSongs.clear();
+            refreshTracks();
+        } catch (IllegalArgumentException e) {
+            errorLabel.setText("End date must not be before the start date.");
         }
-
-        ArrayList<Song> songsInRange = getSongsInRange(range);
-        for(Song song : songsInRange) {
-            currentRewind.addSong(song);
-            System.out.printf("added song: %s\n", song);
-        }
-        refreshTracks();
     }
 
     @FXML

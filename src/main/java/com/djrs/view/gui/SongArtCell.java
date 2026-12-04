@@ -7,42 +7,40 @@ import javafx.scene.control.TableCell;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
-/**
- * A table cell that shows a song's cover art. Use it for a TableColumn<Song, Song>
- * whose value is the Song itself:
- *
- *   artColumn.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue()));
- *   artColumn.setCellFactory(col -> new SongArtCell());
- */
 public class SongArtCell extends TableCell<Song, Song> {
-    public static final double SIZE = 40;
-    private final ImageView view = new ImageView();
+    private static final double SIZE = 40;
+    private final ImageView imageView = new ImageView();
 
     public SongArtCell() {
-        view.setFitWidth(SIZE);
-        view.setFitHeight(SIZE);
-        view.setPreserveRatio(true);
+        imageView.setFitWidth(SIZE);
+        imageView.setFitHeight(SIZE);
+        imageView.setPreserveRatio(true);
+        showPlaceholder();
     }
 
     @Override
     protected void updateItem(Song song, boolean empty) {
         super.updateItem(song, empty);
-        view.setImage(null);
+
         if (empty || song == null) {
             setGraphic(null);
             return;
         }
-        setGraphic(view);
-        // Table rows get reused while scrolling, so only paint if this cell still shows the same song.
-        SpotifyArtService.imageUrlAsync(song, url -> {
-            if (url == null) {
-                return;
+
+        setGraphic(imageView);
+        showPlaceholder();
+
+        SpotifyArtService.imageUrlAsync(song, url -> Platform.runLater(() -> {
+            if (url != null) {
+                imageView.setImage(new Image(url, SIZE, SIZE, true, true, true));
+            } else {
+                showPlaceholder();
             }
-            Platform.runLater(() -> {
-                if (getItem() == song) {
-                    view.setImage(new Image(url, SIZE, SIZE, true, true, true));
-                }
-            });
-        });
+        }));
+    }
+
+    private void showPlaceholder() {
+        imageView.setImage(null);
+        imageView.setStyle("-fx-background-color: #d0d0d0;");
     }
 }
