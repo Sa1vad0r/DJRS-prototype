@@ -5,18 +5,13 @@ import com.djrs.view.gui.ThemePreview;
 import javafx.application.Application;
 
 /**
- * Run THIS class from IntelliJ (right-click > Run 'Launcher.main()').
- *
- * It deliberately does not extend Application. A main class that extends
- * Application makes the JVM demand JavaFX on the module path and fails with
- * "JavaFX runtime components are missing". Starting from a plain class lets
- * the Maven-provided JavaFX jars work from the classpath.
- *
- *   (no args)  -> the real app (MainApplication)
- *   preview    -> the theme demo (ThemePreview)
- *   cli        -> the old console flow
+ * Run THIS class to start the app (not MainApplication). It does not extend Application, because
+ * a main class that extends Application makes the JVM demand JavaFX on the module path.
+ *   (no args) -> the real app (MainApplication)
+ *   preview   -> the theme demo (ThemePreview)
  */
 public class Launcher {
+    /** Sets up the database first, then starts the theme demo (arg "preview") or the real app. */
     public static void main(String[] args) {
         Database.init();
         if (args.length > 0 && args[0].equalsIgnoreCase("preview")) {

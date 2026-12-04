@@ -167,6 +167,7 @@ public class SettingsController {
 
     // ---------- Security ----------
 
+    /** Checks the new password (not blank, long enough) and saves it for the signed-in user. */
     @FXML
     private void onSavePassword() {
         hide(passwordError);
@@ -223,6 +224,7 @@ public class SettingsController {
         }
     }
 
+    /** After confirmation, deletes the account (its rewinds and songs go with it) and returns to login. */
     @FXML
     private void onDeleteAccount() {
         hide(dangerError);

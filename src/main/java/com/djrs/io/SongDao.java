@@ -162,14 +162,17 @@ public class SongDao {
         return result;
     }
 
+    /** Artist names ranked by total plays in the range, most played first. */
     public ArrayList<String> topArtists(int userId, DateRange range, int limit) {
         return topNames("artists", "song_artists", "artist_id", userId, range, limit);
     }
 
+    /** Genre names ranked by total plays in the range, most played first. */
     public ArrayList<String> topGenres(int userId, DateRange range, int limit) {
         return topNames("genres", "song_genres", "genre_id", userId, range, limit);
     }
 
+    /** Shared ranking query for artists and genres: adds up plays per name, highest first. */
     private ArrayList<String> topNames(String table, String linkTable, String linkColumn,
                                        int userId, DateRange range, int limit) {
         // table/linkTable/linkColumn are fixed words from this class, never user input.
@@ -306,6 +309,7 @@ public class SongDao {
 
     // ================= Helpers =================
 
+    /** Runs the base song SELECT plus the given WHERE/ORDER tail, filling in the ? parameters in order. */
     private ArrayList<Song> query(Connection c, String tail, Object... params) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(SELECT_SONG + tail)) {
             for (int i = 0; i < params.length; i++) {
@@ -321,6 +325,7 @@ public class SongDao {
         }
     }
 
+    /** Turns one database row into a Song (splitting the joined artist and genre text into lists). */
     private Song map(ResultSet rs) throws SQLException {
         String albumName = rs.getString("album_name");
         Album album = albumName == null ? new Album() : new Album(albumName, rs.getInt("album_tracks"));

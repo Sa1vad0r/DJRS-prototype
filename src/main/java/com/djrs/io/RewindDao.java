@@ -172,7 +172,7 @@ public class RewindDao {
         }
     }
 
-    // Saves each song (new ones get a real id) and rewrites the rewind's song links.
+    /** Saves each song (new ones get a real id), then rewrites the rewind's song links from scratch. */
     private void saveSongs(Connection c, int userId, int rewindId, Rewind rewind) throws SQLException {
         try (PreparedStatement del = c.prepareStatement("DELETE FROM rewind_songs WHERE rewind_id = ?")) {
             del.setInt(1, rewindId);

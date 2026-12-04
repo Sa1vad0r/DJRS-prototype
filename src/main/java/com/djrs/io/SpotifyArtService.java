@@ -109,6 +109,10 @@ public final class SpotifyArtService {
         return id.isBlank() ? null : id;
     }
 
+    /**
+     * Asks Spotify for a track's cover art URL. Returns null on any problem.
+     * On HTTP 429 (too many requests) it pauses all lookups; on 401 it drops the old token.
+     */
     private static String fetchImageUrl(String trackId) {
         try {
             String t = accessToken();

@@ -85,6 +85,7 @@ public class MainViewController {
         return false;
     }
 
+    /** Rebuilds the card list: one card per rewind, each with a delete action that also removes it from the database. */
     private void refreshCards(List<Rewind> rewinds) {
         System.out.println("Refreshing rewinds..");
         System.out.println(rewinds);
@@ -192,7 +193,7 @@ public class MainViewController {
         return card;
     }
 
-    /* buildCard Version with the Rewind as the parameter */
+    /** Builds a card from a real Rewind (title, date range, song count, cover art). */
     private VBox buildCard(Rewind rewind, Runnable onRemove) {
         String title = rewind.getTitle();
         Label titleLabel = new Label(title);

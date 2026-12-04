@@ -1,6 +1,5 @@
 package com.djrs.controller;
 
-import com.djrs.io.InputValidator;
 import com.djrs.io.UserDao;
 import com.djrs.model.User;
 import com.djrs.model.UserSession;
@@ -34,19 +33,11 @@ public class LoginController {
         System.out.println("[Controller]: Loading system configuration data...");
     }
 
-    public int readBeginningLoginPrompt() {
-        int userChoice = 0;
-
-        userChoice = InputValidator.readIntNumberBetween(1, 3, "Invalid input. Please enter a number between 1 and 3.");
-
-        return userChoice;
-    }
-
     /**
      * Attempts to log the user in using provided credentials. On success, mutates the
      * shared UserSession singleton with the logged-in user.
-     * @param username The username from the CLI input.
-     * @param password The password from the CLI input.
+     * @param username The username typed on the login screen.
+     * @param password The password typed on the login screen.
      * @return true if authentication succeeded, false otherwise.
      */
     public boolean attemptLogin(String username, String password) {

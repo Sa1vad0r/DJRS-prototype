@@ -138,6 +138,7 @@ public class ViewRewindController {
         }
     }
 
+    /** Reads the color JavaFX gave a pie slice so the legend dots can match it. */
     private Paint getSliceColor(PieChart.Data slice) {
         Node node = slice.getNode();
         node.applyCss(); // make sure the slice's styles are resolved
@@ -151,6 +152,7 @@ public class ViewRewindController {
         return Color.GRAY; // fallback so the circle is never invisible
     }
 
+    /** Fills the pie chart from the report's genre totals, then builds the legend. */
     private void populateGenreChart() {
         // Clear any data before populating
         genreChart.getData().clear();
@@ -188,6 +190,7 @@ public class ViewRewindController {
         artistCircle.setFill(new ImagePattern(artistImage));
     }
 
+    /** Goes to the next slide, or back to the library after the last one. */
     @FXML
     private void onNext() {
         if (index < lastIndex()) {
@@ -198,6 +201,7 @@ public class ViewRewindController {
         }
     }
 
+    /** Goes back one slide (does nothing on the first slide). */
     @FXML
     private void onPrevious() {
         if (index > 0) {

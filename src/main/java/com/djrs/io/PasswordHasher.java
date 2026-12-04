@@ -27,6 +27,12 @@ public class PasswordHasher {
         }
     }
 
+    /**
+     * Checks a typed password against a stored BCrypt hash.
+     * @param inputPassword the password the user typed
+     * @param storedHash the hash saved for that user
+     * @return true only if they match; false for empty input or a badly formed hash
+     */
     public static boolean checkPassword(String inputPassword, String storedHash) {
         if (inputPassword == null || storedHash == null || inputPassword.isEmpty() || storedHash.isBlank()) {
             return false;

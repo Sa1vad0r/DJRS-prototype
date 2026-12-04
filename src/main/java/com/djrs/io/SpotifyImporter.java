@@ -137,6 +137,7 @@ public class SpotifyImporter {
         return new ImportResult(read, counted, notTrack, tooShort, dupes, days.size());
     }
 
+    /** Writes the grouped plays to the database. A play count already saved for a song+day is never added to. */
     private void save(Connection c, int userId, Map<Key, SongDay> days) throws SQLException {
         Map<String, Integer> artistIds = new HashMap<>();
         Map<String, Integer> albumIds = new HashMap<>();
@@ -184,6 +185,7 @@ public class SpotifyImporter {
         }
     }
 
+    /** Gets an album/artist id, asking the database only the first time a name is seen. */
     private int cachedId(Connection c, String table, String name, Map<String, Integer> cache) throws SQLException {
         Integer id = cache.get(name);
         if (id == null) {

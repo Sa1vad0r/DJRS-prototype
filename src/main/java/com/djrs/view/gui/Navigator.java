@@ -28,6 +28,7 @@ public class Navigator {
         scene = s;
     }
 
+    /** Swaps the whole window to another screen (the stylesheet stays attached). */
     public static void show(String fxmlPath) {
         try {
             URL url = Navigator.class.getResource(fxmlPath);
@@ -39,6 +40,7 @@ public class Navigator {
         }
     }
 
+    /** Opens the create/edit screen, passing it the page mode and the rewind to work on. */
     public static void showCreateEdit(CreateEditController.PageState state, Rewind rewind) {
         try {
             FXMLLoader loader = new FXMLLoader(
@@ -51,6 +53,7 @@ public class Navigator {
         }
     }
 
+    /** Opens the slide-style presentation for one rewind. */
     public static void showRewindPresentation(Rewind rewind) {
         try {
             FXMLLoader loader = new FXMLLoader(
@@ -63,6 +66,7 @@ public class Navigator {
         }
     }
 
+     /** Opens a pop-up window that blocks the main window until it is closed. */
      public static void showModal(String fxmlPath, String title) {
         try {
             URL url = Navigator.class.getResource(fxmlPath);

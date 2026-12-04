@@ -38,6 +38,7 @@ public final class DateRange {
         return end;
     }
 
+     /** True if the date is on or between the start and end (both ends count). Null returns false. */
      public boolean isInRange(LocalDateTime date) {
          if (date == null) {
              return false;

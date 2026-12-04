@@ -1,6 +1,5 @@
 package com.djrs.controller;
 
-import com.djrs.io.InputValidator;
 import com.djrs.io.RewindDao;
 import com.djrs.io.SongDao;
 import com.djrs.model.*;
@@ -15,7 +14,6 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
@@ -136,6 +134,7 @@ public class CreateEditController {
         return rewind;
     }
 
+    /** Makes table cells that get the given CSS style classes when they hold text and lose them when empty. */
     private <T> Callback<TableColumn<T, String>, TableCell<T, String>> styledCell(String... styles) {
         return column -> new TableCell<>() {
             @Override
@@ -294,6 +293,7 @@ public class CreateEditController {
         }
     }
 
+    /** Validates the song form and adds the new song to the rewind being built. */
     @FXML
     private void onAddSong() {
         if (startPicker.getValue() == null || endPicker.getValue() == null) {
@@ -390,6 +390,10 @@ public class CreateEditController {
         Navigator.show(Navigator.DASHBOARD);
     }
 
+    /**
+     * Checks the title and dates, then saves: creates a new rewind in CREATE mode or updates
+     * the existing one in EDIT mode. Returns to the dashboard when done.
+     */
     @FXML
     private void onSave() {
         String title = titleField.getText() == null ? "" : titleField.getText().trim();
@@ -440,231 +444,11 @@ public class CreateEditController {
         Navigator.show(Navigator.DASHBOARD);
     }
 
-    public void showBasicRewindInfo() {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("LLLL dd yyyy");
-        System.out.printf("%s\n", "____________________________________________________________________________________________________________________________________________________________________________________");
-        System.out.println("REWIND TITLE: " + currentRewind.getTitle());
-        System.out.printf("%s\n", "____________________________________________________________________________________________________________________________________________________________________________________");
-        System.out.println("Start Date: " + currentRewind.getDateRange().getStart().format(formatter));
-        System.out.println("End Date: " + currentRewind.getDateRange().getEnd().format(formatter));
-        System.out.printf("%s\n", "____________________________________________________________________________________________________________________________________________________________________________________");
-    }
-
-    public void showTracks(Collection<Song> tracks) {
-        if (tracks == null || tracks.isEmpty()) {
-            tracks = currentRewind.getSongsMap().values();
-
-            if (tracks == null || tracks.isEmpty()) {
-                System.out.println("No songs found. Add songs first.");
-                return;
-            }
-        }
-
-        System.out.println("Tracks (" + tracks.size() + ")");
-        System.out.printf("%s\n", "____________________________________________________________________________________________________________________________________________________________________________________");
-        System.out.printf("| %-10s", "#");
-        System.out.printf("| %-30s", "Title");
-        System.out.printf("| %-25s", "Artist");
-        System.out.printf("| %-30s", "Album");
-        System.out.printf("| %-20s", "Genre");
-        System.out.printf("| %-15s", "Date Listened");
-        System.out.printf("| %-25s\n", "Play Count");
-        System.out.printf("%s\n", "____________________________________________________________________________________________________________________________________________________________________________________");
-
-        int i = 1;
-        for (Song song : tracks) {
-            System.out.printf("| %-10s", i);
-            printRecordLine(song);
-            System.out.println();
-            i++;
-        }
-
-        System.out.printf("%s\n", "____________________________________________________________________________________________________________________________________________________________________________________");
-    }
-
-    private void printRecordLine(Song song) {
-        String title = song.getTitle();
-        String artist = (!song.getArtists().isEmpty()) ? song.getArtists().get(0) : " - ";
-        String album  = song.getAlbum() != null ? song.getAlbum().getName() : " - ";
-        String genre  = (!song.getGenres().isEmpty()) ? song.getGenres().get(0)
-                : " - ";
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        String dateListened = (song.getDateListened() != null) ? song.getDateListened().format(formatter) : " - ";
-
-        System.out.printf("| %-30s", title);
-        System.out.printf("| %-25s", artist);
-        System.out.printf("| %-30s", album);
-        System.out.printf("| %-20s", genre);
-        System.out.printf("| %-15s", dateListened);
-        System.out.printf("| %-25s", song.getPlays());
-    }
     public PageState getPageState() {
         return pageState;
     }
 
     public void setPageState(PageState state) {
         pageState = state;
-    }
-
-    public void readBasicRewindInfo() {
-        System.out.println("Please enter the rewind name: ");
-        String rewindTitle = InputValidator.readString();
-
-        DateRange dateRange = null;
-        do {
-            try {
-                System.out.println("Please enter the start date (YYYY-MM-DD): ");
-                String startDate = InputValidator.readString();
-                System.out.println("Please enter the end date (YYYY-MM-DD): ");
-                String endDate = InputValidator.readString();
-                dateRange = new DateRange(LocalDate.parse(startDate).atStartOfDay(),
-                        LocalDate.parse(endDate).atStartOfDay());
-            } catch (IllegalArgumentException e) {
-                System.out.println("Invalid date format: " + e.getMessage() + ". Please enter the date again.");
-            }
-        } while (dateRange == null);
-
-        if (pageState == PageState.CREATE) {
-            currentRewind = new Rewind("0", rewindTitle, dateRange);
-            return;
-        } else {
-            currentRewind.setTitle(rewindTitle);
-            currentRewind.setDateRange(dateRange);
-        }
-
-        System.out.println("Succefully updated rewind info.");
-    }
-
-    public int readPageOptions() {
-        int choice;
-        choice = InputValidator.readIntNumberBetween(1, 5, "Invalid input. Please enter a number between 1 and 5.");
-
-        return choice;
-    }
-
-    public Song searchSong() {
-        if (currentRewind.getSongsMap() == null || currentRewind.getSongsMap().isEmpty()) {
-            System.out.println("No songs found in the current rewind. Add songs first.");
-            return null;
-        }
-
-        ArrayList<Song> foundSongs;
-        do {
-            System.out.println("Please enter song's title or artist: ");
-            String query = InputValidator.readString();
-            foundSongs = currentRewind.searchSong(query);
-
-            if (foundSongs == null || foundSongs.isEmpty()) {
-                System.out.println("No songs found. Please try again.");
-                showTracks(null);
-            }
-        } while (foundSongs == null || foundSongs.isEmpty());
-
-        int songCount = foundSongs.size();
-        if (songCount > 1) {
-            int choice;
-            String errorString = String.format("Invalid input. Please enter a number between %d to %d.", 1, songCount);
-
-            showTracks(foundSongs);
-            System.out.println("Enter the number of the song (inside []): ");
-            choice = InputValidator.readIntNumberBetween(1, songCount, errorString);
-
-            return foundSongs.get(choice - 1);
-        } else {
-            return foundSongs.get(0);
-        }
-    }
-
-    public void editSongInfo() {
-        Song foundSong = searchSong();
-
-        if (foundSong == null || currentRewind.getSongsMap().isEmpty()) {
-            System.out.println("No songs found. Add songs first.");
-            return;
-        }
-
-        System.out.println("Song found. Editing song info...");
-        addEditSongInfo(foundSong);
-    }
-
-    public void addSongInfo() {
-        System.out.println("Adding new song...");
-        addEditSongInfo(null);
-    }
-
-    public void addEditSongInfo(Song song) {
-       Song updatedSong = readSongInfo(song);
-
-        if (song == null) {
-            currentRewind.addSong(updatedSong);
-        } else {
-            if (currentRewind.updateSong(updatedSong)) {
-                System.out.println("Song updated successfully.");
-            } else {
-                System.out.println("Failed to update song.");
-            }
-        }
-    }
-
-    private <T> ArrayList<T> readItems(Function<String, T> itemReader, String endMarker) {
-        ArrayList<T> items = new ArrayList<>();
-
-        String input = InputValidator.readString();
-        while (!input.equals(endMarker)) {
-            items.add(itemReader.apply(input));
-            input = InputValidator.readString();
-        }
-
-        return items;
-    }
-
-    private ArrayList<String> readStringList() {
-        return readItems(String::new, "-1");
-    }
-
-    private String readSongDateListened() {
-        String dateListened;
-        LocalDateTime date;
-
-        do {
-            System.out.println("Enter the new date listened (YYYY-MM-DD): ");
-            dateListened = InputValidator.readString();
-            date = LocalDate.parse(dateListened).atStartOfDay();
-
-            if (!currentRewind.getDateRange().isInRange(date)) {
-                System.out.println("Invalid date. Please enter a date within the rewind's date range.");
-            }
-        } while (!currentRewind.getDateRange().isInRange(date));
-
-        return dateListened;
-    }
-
-    private Song readSongInfo(Song song) {
-        String title;
-        String album;
-        int totalPlays;
-
-        System.out.println("Enter the new song title: ");
-        title = InputValidator.readString();
-
-        System.out.println("Enter the new song artist(s) (type -1 to finish): ");
-        ArrayList<String> artists = readStringList();
-
-        System.out.println("Enter the new song album: ");
-        album = InputValidator.readString();
-
-        System.out.println("Enter the new song genre(s) (type -1 to finish): ");
-        ArrayList<String> genres = readStringList();
-
-        System.out.println("Enter the new total plays: ");
-        totalPlays = InputValidator.readIntNumber("Invalid input. Please enter a number.");
-
-        String dateListened = readSongDateListened();
-
-
-        return new Song((song != null) ? song.getSongID() : "-1", title,
-                new ArrayList<>(artists), new Album(album),
-                new ArrayList<>(genres), totalPlays,
-                LocalDate.parse(dateListened));
     }
 }

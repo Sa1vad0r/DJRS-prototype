@@ -118,6 +118,7 @@ public class Database {
         }
     }
 
+    /** Creates every table that is missing and adds newer columns to older databases. Run once at startup. */
     public static void init() {
         try (Connection c = connect(); Statement s = c.createStatement()) {
             for (String sql : TABLES) {

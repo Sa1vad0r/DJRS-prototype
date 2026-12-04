@@ -2,6 +2,7 @@ package com.djrs.model;
 
 import java.util.*;
 
+/** The numbers shown in a rewind presentation: total plays plus ranked songs, artists and genres. */
 public class AnalysisReport {
     // Insights for the actual rewind presentation
     private int totalPlays;
@@ -16,6 +17,11 @@ public class AnalysisReport {
         topGenres = new ArrayList<>();
     }
 
+    /**
+     * Totals the plays and ranks songs, artists and genres by play count (highest first).
+     * Only each song's first artist and first genre are counted.
+     * @return false if the rewind is null or has no songs
+     */
     public boolean generateReport(Rewind rewind) {
         if (rewind == null || rewind.getSongsMap().isEmpty()) {
             totalPlays = 0;

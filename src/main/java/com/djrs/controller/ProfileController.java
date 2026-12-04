@@ -135,6 +135,7 @@ public class ProfileController {
         }
     }
 
+    /** Imports the chosen Spotify history folder on a background thread, then reloads the library. */
     @FXML
     private void onImport() {
         if (chosenFolder == null) {
