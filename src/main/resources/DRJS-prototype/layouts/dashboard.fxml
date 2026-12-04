@@ -22,7 +22,7 @@
 
          <Region HBox.hgrow="ALWAYS" />
 
-         <TextField prefWidth="200.0" promptText="Search" />
+         <TextField fx:id="searchField" prefWidth="200.0" promptText="Search Rewind title" />
          <Circle fx:id="profileCircle" fill="#c0c5c9" onMouseClicked="#onOpenSettings" radius="12.0" stroke="TRANSPARENT" strokeType="INSIDE" styleClass="avatar" />
          <Button mnemonicParsing="false" onAction="#onProfile" styleClass="button-ghost" text="Profile" />
          <Button fx:id="signOutButton" onAction="#onSignOut" styleClass="button-ghost" text="Sign Out" />

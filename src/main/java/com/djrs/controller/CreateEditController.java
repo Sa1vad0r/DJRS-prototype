@@ -433,6 +433,10 @@ public class CreateEditController {
             System.out.println("You are in the edit page.");
         }
 
+        AnalysisReport report = new AnalysisReport();
+        report.generateReport(currentRewind);
+        currentRewind.setImagePath(report.getTopSongs().get(0).getImageUrl());
+
         Navigator.show(Navigator.DASHBOARD);
     }
 

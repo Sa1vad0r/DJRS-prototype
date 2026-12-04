@@ -39,6 +39,7 @@ public class ViewRewindController {
     @FXML private PieChart genreChart;
     @FXML private Circle artistCircle;
     @FXML private Rectangle songRectangle;
+    @FXML private Label rewindNameLabel;
     @FXML private Label songCountLabel;
     @FXML private Label songPlaysLabel;
     @FXML private Label topSongLabel;
@@ -69,7 +70,7 @@ public class ViewRewindController {
     }
 
     private void getStats() {
-        getStatImages(); // Get images for the first and second pages
+        rewindNameLabel.setText(currentRewind.getTitle()); // Set the rewind title
 
         // First page: total plays
         String totalPlays = report.getTotalPlays() + " songs";
@@ -103,6 +104,8 @@ public class ViewRewindController {
             topGenreLabel.setText(genre);
             topGenresNumLabel.setText(genresNum);
         }
+
+        getStatImages(); // Get images for the first and second pages
     }
 
     private void getGenreLegend(double pieTotal) {
@@ -177,8 +180,10 @@ public class ViewRewindController {
     }
 
     private void getStatImages() {
-        Image songImage = new Image(getClass().getResource("/DRJS-prototype/images/rewindImages/flavor-foley.png").toExternalForm());
-        Image artistImage = new Image(getClass().getResource("/DRJS-prototype/images/rewindImages/jamie-page.png").toExternalForm());
+        String songImageURL = report.getTopSongs().get(0).getImageUrl();
+        System.out.println("URL: " + songImageURL);
+        Image songImage = new Image(songImageURL);
+        Image artistImage = new Image(songImageURL);
         songRectangle.setFill(new ImagePattern(songImage));
         artistCircle.setFill(new ImagePattern(artistImage));
     }
