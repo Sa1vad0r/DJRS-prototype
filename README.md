@@ -19,7 +19,7 @@ DJRS is a Java application that turns a user's listening history into Rewinds. T
 - **Local database:** Store user accounts, songs, artists, albums, genres, and Rewinds in a local SQLite database.
 
 ## Tech Stack
-Java 17 · Maven · Gson · JUnit 5 · JavaFX · SQLite · BCrypt · JUnit 5
+Java 17 · Maven · JavaFX · SQLite · BCrypt 
 
 ## Project Structure
 ```text
@@ -55,11 +55,10 @@ From the project root (the directory containing `pom.xml`):
 ```bash
 mvn compile       # Compile the application
 mvn javafx:run    # Launch the JavaFX desktop application
-mvn test          # Run the test suite
 ```
 
 ## Data Storage
-```text
+```
 data/djrs.db
 ```
 
