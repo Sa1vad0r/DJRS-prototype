@@ -1,0 +1,5 @@
+# 1. Copy this file and name the copy: spotify.properties  (same folder as pom.xml)
+# 2. Paste your keys from developer.spotify.com/dashboard -> your app -> Settings
+# spotify.properties is git-ignored, so your secret stays on your computer.
+client_id=PASTE_CLIENT_ID_HERE
+client_secret=PASTE_CLIENT_SECRET_HERE
